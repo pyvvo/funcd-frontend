@@ -1,6 +1,7 @@
 .bottombar {
   position: fixed;
-  width: auto;
+  /* Its links' width: with `left: 50%`, `auto` stops at half the screen. */
+  width: max-content;
   height: 68px;
   background-color: white;
   border-radius: var(--mantine-bar-border-radius);
@@ -28,7 +29,8 @@
 
 .bottombar {
   position: fixed;
-  width: auto;
+  /* Its links' width: with `left: 50%`, `auto` stops at half the screen. */
+  width: max-content;
   height: 68px;
   background-color: white;
   border-radius: var(--mantine-bar-border-radius);
