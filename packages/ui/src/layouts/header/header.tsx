@@ -1,8 +1,8 @@
 /* eslint-disable react/require-default-props */
 import { SearchBar, ToggleThemeMode } from '@/molecules';
-import { Avatar, Box, Portal, Title } from '@mantine/core';
+import { Avatar, Box, Group, Portal, Title } from '@mantine/core';
 import { spotlight } from '@mantine/spotlight';
-import { FC, useEffect } from 'react';
+import { FC, ReactNode, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import styles from './header.module.css';
 
@@ -15,10 +15,12 @@ interface IHeader {
   modulePath?: string;
   imageSrc?: string;
   offset?: number;
+  // the app's logo before the title, on phones, where the sidebar is hidden
+  logo?: ReactNode;
 }
 
 const Header: FC<IHeader> = (props) => {
-  const { moduleName, modulePath, imageSrc, offset = 0 } = props;
+  const { moduleName, modulePath, imageSrc, offset = 0, logo } = props;
   const location = useLocation();
 
   useEffect(() => {
@@ -39,15 +41,18 @@ const Header: FC<IHeader> = (props) => {
   return (
     <Portal target={container}>
       <Box component="header" className={styles.header}>
-        <Title size="h1" mod={{ link: isLink }} className={styles.title}>
-          {isLink && modulePath ? (
-            <Link to={modulePath} className={styles.titleLink}>
-              {moduleName}
-            </Link>
-          ) : (
-            moduleName
-          )}
-        </Title>
+        <Group gap="sm" wrap="nowrap">
+          {logo && <Box className={styles.logo}>{logo}</Box>}
+          <Title size="h1" mod={{ link: isLink }} className={styles.title}>
+            {isLink && modulePath ? (
+              <Link to={modulePath} className={styles.titleLink}>
+                {moduleName}
+              </Link>
+            ) : (
+              moduleName
+            )}
+          </Title>
+        </Group>
         <Box className={styles.featureBar}>
           <SearchBar
             className={styles.searchBar}

@@ -1,5 +1,6 @@
 /* oxlint-disable @typescript-eslint/no-shadow */
 /* oxlint-disable react/button-has-type */
+import { ThemeIcon } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
   IconAffiliate,
@@ -11,6 +12,7 @@ import {
   IconDots,
   IconGauge,
   IconHome2,
+  IconLeaf,
   IconSettings,
   IconShieldHalfFilled,
   IconSwitchHorizontal,
@@ -75,5 +77,16 @@ export const SideBar: Story = {
         to: '/settings'
       }
     ]
+  }
+};
+
+export const WithLogo: Story = {
+  args: {
+    ...SideBar.args,
+    logo: (
+      <ThemeIcon size={36} radius="md">
+        <IconLeaf size={22} />
+      </ThemeIcon>
+    )
   }
 };

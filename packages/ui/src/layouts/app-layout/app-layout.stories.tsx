@@ -1,10 +1,16 @@
 import {
+  createPrimaryPalette,
+  createPyTheme,
+  cssVarResolver
+} from '@/mantine.theme';
+import {
   IStoryRoutes,
   MantineSpotlightDecorator,
   ReactRouterDecoratorWithOutlet,
   ReactRouterLoggerDecorator
 } from '@/story-utils';
 import { Simplify } from '@/types';
+import { MantineProvider, ThemeIcon } from '@mantine/core';
 import { SpotlightActionData } from '@mantine/spotlight';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
@@ -16,6 +22,7 @@ import {
   IconDots,
   IconFileText,
   IconHome,
+  IconLeaf,
   IconShieldHalfFilled
 } from '@tabler/icons-react';
 import Chance from 'chance';
@@ -26,6 +33,7 @@ type ComponentProps = Simplify<
     routes: IStoryRoutes[];
     location?: undefined;
     actions: SpotlightActionData[];
+    primary?: string;
   }
 >;
 
@@ -164,4 +172,44 @@ export const SubPage: Story = {
     ]
   },
   argTypes: AppLayout.argTypes
+};
+
+const appLogo = (
+  <ThemeIcon size={36} radius="md">
+    <IconLeaf size={22} />
+  </ThemeIcon>
+);
+
+export const WithLogo: Story = {
+  args: {
+    ...AppLayout.args,
+    logo: appLogo
+  },
+  argTypes: AppLayout.argTypes
+};
+
+// The theme built from one color: the controls, the title, and the gray and
+// dark shades all follow it.
+export const CustomTheme: Story = {
+  args: {
+    ...WithLogo.args,
+    primary: '#1f6b45'
+  },
+  argTypes: {
+    ...AppLayout.argTypes,
+    primary: { control: { type: 'color' } }
+  },
+  render: ({ primary, ...args }) => (
+    <MantineProvider
+      theme={createPyTheme(
+        createPrimaryPalette(
+          /^#[0-9a-f]{6}$/i.test(primary ?? '')
+            ? (primary as string)
+            : '#1f6b45'
+        )
+      )}
+      cssVariablesResolver={cssVarResolver}>
+      <AL {...args} />
+    </MantineProvider>
+  )
 };

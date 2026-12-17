@@ -1,6 +1,6 @@
 import { Box, Grid, useMantineTheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { FC, useEffect, useState } from 'react';
+import { FC, ReactNode, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { BottomBar } from '../bottom-bar';
 import { Header } from '../header';
@@ -18,6 +18,8 @@ interface ILayout {
   offset: number;
   withHeader?: boolean;
   headerMatches?: headerMatch[];
+  // the app's logo: at the top of the sidebar, and before the title on phones
+  logo?: ReactNode;
 }
 
 const AppLayout: FC<ILayout> = (props) => {
@@ -27,6 +29,7 @@ const AppLayout: FC<ILayout> = (props) => {
     offset,
     withHeader = true,
     headerMatches,
+    logo,
     ...rest
   } = props;
   const location = useLocation();
@@ -60,12 +63,13 @@ const AppLayout: FC<ILayout> = (props) => {
               modulePath={modulePath}
               imageSrc={imageSrc}
               offset={isLaptop ? 80 : undefined}
+              logo={logo}
             />
           </Grid.Col>
         )}
         <Grid.Col span="content">
           {isLaptop ? (
-            <SideBar modules={modules} />
+            <SideBar modules={modules} logo={logo} />
           ) : (
             <BottomBar modules={modules} visible />
           )}
