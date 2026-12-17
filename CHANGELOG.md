@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/pyvvo/funcd-frontend/compare/v0.11.0...v0.12.0) (2026-12-17)
+
+
+### Features
+
+* **ui:** take the app's logo in the layout and build the theme from one color ([#63](https://github.com/pyvvo/funcd-frontend/issues/63)) ([b852000](https://github.com/pyvvo/funcd-frontend/commit/b852000853ab36d32f8e3a2c39f80b18dc408c5e))
+
 ## [0.11.0](https://github.com/pyvvo/funcd-frontend/compare/v0.10.2...v0.11.0) (2026-11-30)
 
 
