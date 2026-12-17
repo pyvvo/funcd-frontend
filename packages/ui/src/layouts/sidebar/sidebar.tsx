@@ -1,17 +1,19 @@
 /* eslint-disable react/require-default-props */
 import { CNDIcon } from '@/atoms';
 import { Box, Center, Group, Stack } from '@mantine/core';
-import { FC, useCallback } from 'react';
+import { FC, ReactNode, useCallback } from 'react';
 import { IModuleLink } from '../types';
 import NavbarButton from './navbar-button';
 import styles from './navbar-button.module.css';
 
 interface ISideBar {
   modules: IModuleLink[];
+  // the app's logo at the top; the library's own logo by default
+  logo?: ReactNode;
 }
 
 const SideBar: FC<ISideBar> = (props) => {
-  const { modules, ...rest } = props;
+  const { modules, logo = <CNDIcon />, ...rest } = props;
 
   const indexModuleFn = useCallback(
     (mainModules: IModuleLink[]) =>
@@ -44,9 +46,7 @@ const SideBar: FC<ISideBar> = (props) => {
     <Box className={styles.root} component="nav" {...rest}>
       <Box className={styles.navbar}>
         <Center>
-          <Group className={styles.logo}>
-            <CNDIcon />
-          </Group>
+          <Group className={styles.logo}>{logo}</Group>
         </Center>
         <Group grow component="section" mt={50}>
           <Stack justify="center" gap="sm">
