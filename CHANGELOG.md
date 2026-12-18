@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/pyvvo/funcd-frontend/compare/v0.13.0...v0.14.0) (2026-12-18)
+
+
+### Features
+
+* **ui:** color CodeView's text by language, YAML and Cedar ([#68](https://github.com/pyvvo/funcd-frontend/issues/68)) ([5d54e7c](https://github.com/pyvvo/funcd-frontend/commit/5d54e7cc545052a3d8b7722d8dbd5a5931675ef3))
+
 ## [0.13.0](https://github.com/pyvvo/funcd-frontend/compare/v0.12.0...v0.13.0) (2026-12-18)
 
 
