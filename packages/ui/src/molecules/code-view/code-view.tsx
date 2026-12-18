@@ -1,6 +1,7 @@
 import { Box, BoxProps, MantineColor, ScrollArea, Text } from '@mantine/core';
 import { FC, Fragment, useEffect, useRef } from 'react';
 import styles from './code-view.module.css';
+import { CodeLanguageType, tokenize } from './code-view.util';
 
 export interface ICodeMark {
   line: number;
@@ -10,6 +11,7 @@ export interface ICodeMark {
 
 export interface ICodeView extends BoxProps {
   code: string;
+  language?: CodeLanguageType;
   marks?: ICodeMark[];
   highlightedLine?: number;
   maxHeight?: number | string;
@@ -18,10 +20,17 @@ export interface ICodeView extends BoxProps {
 const markColor = (color: MantineColor = 'red') =>
   `var(--mantine-color-${color}-6)`;
 
-// Text with its line numbers: a marked line is tinted, with its messages under it, and the highlighted line scrolls
-// into view.
+// Text with its line numbers, colored by its language when it has one: a marked line is tinted, with its messages
+// under it, and the highlighted line scrolls into view.
 const CodeView: FC<ICodeView> = (props) => {
-  const { code, marks = [], highlightedLine, maxHeight, ...rest } = props;
+  const {
+    code,
+    language,
+    marks = [],
+    highlightedLine,
+    maxHeight,
+    ...rest
+  } = props;
   const lineRefs = useRef(new Map<number, HTMLDivElement>());
 
   useEffect(() => {
@@ -58,7 +67,18 @@ const CodeView: FC<ICodeView> = (props) => {
                     '--code-mark-color': markColor(lineMarks[0]?.color)
                   }}>
                   <span className={styles.number}>{line}</span>
-                  <span className={styles.text}>{text}</span>
+                  <span className={styles.text}>
+                    {language
+                      ? tokenize(text, language).map((token, position) => (
+                          <span
+                            key={position}
+                            className={styles.token}
+                            data-token={token.kind}>
+                            {token.text}
+                          </span>
+                        ))
+                      : text}
+                  </span>
                 </Box>
                 {lineMarks.map((mark) => (
                   <Box
