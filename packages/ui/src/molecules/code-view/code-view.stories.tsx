@@ -41,6 +41,44 @@ export const Highlighted: Story = {
   args: { code, highlightedLine: 5 }
 };
 
+const yaml = `# A service's settings: its name, its port, and the regions it runs in.
+name: orders
+port: 8080
+debug: false
+regions:
+  - eu-west
+  - us-east # the backup region
+limits:
+  requests: 100
+  timeout: "30s"
+`;
+
+const cedar = `// Owners view and edit their photos; deleting one needs a recent sign-in.
+@id("owners-edit-photos")
+permit (
+  principal is User,
+  action in [Action::"view", Action::"edit"],
+  resource is Photo
+)
+when { resource.owner == principal };
+
+@id("recent-sign-in-to-delete")
+forbid (principal, action == Action::"delete", resource)
+unless { context has recentSignIn && context.recentSignIn };
+`;
+
+export const Yaml: Story = {
+  args: { code: yaml, language: 'yaml' }
+};
+
+export const Cedar: Story = {
+  args: {
+    code: cedar,
+    language: 'cedar',
+    marks: [{ line: 8, message: 'Photo has no attribute owner', color: 'red' }]
+  }
+};
+
 export const Scrolling: Story = {
   args: {
     code: Array.from(

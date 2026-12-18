@@ -1,5 +1,6 @@
 /* The code on a quiet surface: line numbers in a gutter, a marked line tinted with its mark's color and its messages
-   under it, and the highlighted line with a bar on its left. Long lines scroll sideways rather than wrap. */
+   under it, and the highlighted line with a bar on its left. Long lines scroll sideways rather than wrap. In a
+   language, comments recede, keys, words and types stand out, and strings and numbers read as values. */
 .root {
   overflow: hidden;
   border-radius: var(--mantine-grid-border-radius);
@@ -58,4 +59,44 @@
 .message {
   color: var(--code-mark-color);
   font-family: var(--mantine-font-family);
+}
+
+.token {
+  &[data-token='comment'] {
+    color: var(--mantine-color-dimmed);
+    font-style: italic;
+  }
+
+  &[data-token='key'] {
+    color: light-dark(var(--mantine-color-blue-8), var(--mantine-color-blue-4));
+  }
+
+  &[data-token='string'] {
+    color: light-dark(
+      var(--mantine-color-green-8),
+      var(--mantine-color-green-4)
+    );
+  }
+
+  &[data-token='keyword'] {
+    color: light-dark(
+      var(--mantine-color-violet-7),
+      var(--mantine-color-violet-3)
+    );
+  }
+
+  &[data-token='annotation'] {
+    color: light-dark(
+      var(--mantine-color-orange-8),
+      var(--mantine-color-orange-4)
+    );
+  }
+
+  &[data-token='number'] {
+    color: light-dark(var(--mantine-color-cyan-8), var(--mantine-color-cyan-4));
+  }
+
+  &[data-token='type'] {
+    color: light-dark(var(--mantine-color-teal-8), var(--mantine-color-teal-4));
+  }
 }
