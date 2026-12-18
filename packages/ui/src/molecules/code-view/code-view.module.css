@@ -1,0 +1,61 @@
+/* The code on a quiet surface: line numbers in a gutter, a marked line tinted with its mark's color and its messages
+   under it, and the highlighted line with a bar on its left. Long lines scroll sideways rather than wrap. */
+.root {
+  overflow: hidden;
+  border-radius: var(--mantine-grid-border-radius);
+  border: 1px solid
+    light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  background-color: light-dark(
+    var(--mantine-color-gray-0),
+    var(--mantine-color-dark-7)
+  );
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.6;
+}
+
+.lines {
+  min-width: max-content;
+  padding-block: var(--mantine-spacing-xs);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: var(--code-number-width) max-content;
+  column-gap: var(--mantine-spacing-md);
+  padding-inline: var(--mantine-spacing-sm);
+
+  &[data-marked] {
+    background-color: alpha(var(--code-mark-color), 0.12);
+  }
+
+  &[data-highlighted] {
+    background-color: alpha(var(--mantine-primary-color-filled), 0.1);
+    box-shadow: inset 3px 0 0 var(--mantine-primary-color-filled);
+  }
+}
+
+.number {
+  color: var(--mantine-color-dimmed);
+  text-align: right;
+  user-select: none;
+}
+
+.text {
+  white-space: pre;
+}
+
+.mark {
+  padding-block: 2px;
+  padding-right: var(--mantine-spacing-sm);
+  padding-left: calc(
+    var(--mantine-spacing-sm) + var(--code-number-width) +
+      var(--mantine-spacing-md)
+  );
+  background-color: alpha(var(--code-mark-color), 0.12);
+}
+
+.message {
+  color: var(--code-mark-color);
+  font-family: var(--mantine-font-family);
+}
