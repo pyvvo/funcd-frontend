@@ -7,6 +7,7 @@ import {
   NavLink,
   UnstyledButton,
   UnstyledButtonProps,
+  useComputedColorScheme,
   useMantineColorScheme,
   useMantineTheme
 } from '@mantine/core';
@@ -52,11 +53,16 @@ const AvatarMenu: FC<IAvatarMenu> = (props) => {
   const theme = useMantineTheme();
   const isLaptop = useMediaQuery(`(min-width: ${theme.breakpoints.sm})`);
   const [opened, { open, close }] = useDisclosure(false);
-  const { colorScheme, toggleColorScheme } = useMantineColorScheme();
+  const { setColorScheme } = useMantineColorScheme();
+  // the theme on screen, also when the app follows the system's
+  const computedColorScheme = useComputedColorScheme('light', {
+    getInitialValueInEffect: true
+  });
 
-  const isDark = colorScheme === 'dark';
+  const isDark = computedColorScheme === 'dark';
   const ThemeModeIcon = isDark ? IconSun : IconMoonStars;
   const themeModeLabel = isDark ? 'Light mode' : 'Dark mode';
+  const handleThemeMode = () => setColorScheme(isDark ? 'light' : 'dark');
   const avatar = (
     <Avatar
       radius="xl"
@@ -83,7 +89,7 @@ const AvatarMenu: FC<IAvatarMenu> = (props) => {
           <Menu.Item
             leftSection={<ThemeModeIcon size={18} />}
             closeMenuOnClick={false}
-            onClick={() => toggleColorScheme()}>
+            onClick={handleThemeMode}>
             {themeModeLabel}
           </Menu.Item>
           {items.length > 0 && <Menu.Divider />}
@@ -124,7 +130,7 @@ const AvatarMenu: FC<IAvatarMenu> = (props) => {
           component="button"
           label={themeModeLabel}
           leftSection={<ThemeModeIcon size={18} />}
-          onClick={() => toggleColorScheme()}
+          onClick={handleThemeMode}
         />
         {items.length > 0 && <Divider my={4} />}
         {items.map((item) => (
