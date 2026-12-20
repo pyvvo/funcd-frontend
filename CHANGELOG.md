@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/pyvvo/funcd-frontend/compare/v0.15.0...v0.15.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **ui:** label the theme switch from the theme on screen ([#72](https://github.com/pyvvo/funcd-frontend/issues/72)) ([39cc8ec](https://github.com/pyvvo/funcd-frontend/commit/39cc8ec0e0ba11f82df5558b468b8df92b52ae77))
+
 ## [0.15.0](https://github.com/pyvvo/funcd-frontend/compare/v0.14.0...v0.15.0) (2026-12-20)
 
 
