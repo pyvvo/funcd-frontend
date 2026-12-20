@@ -1,3 +1,4 @@
+import { IAvatarMenuItem } from '@/molecules';
 import { Box, Grid, useMantineTheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { FC, ReactNode, useEffect, useState } from 'react';
@@ -20,6 +21,9 @@ interface ILayout {
   headerMatches?: headerMatch[];
   // the app's logo: at the top of the sidebar, and before the title on phones
   logo?: ReactNode;
+  // the entries of the menu that the header's avatar opens, after the light/dark
+  // switch
+  avatarMenu?: IAvatarMenuItem[];
 }
 
 const AppLayout: FC<ILayout> = (props) => {
@@ -30,6 +34,7 @@ const AppLayout: FC<ILayout> = (props) => {
     withHeader = true,
     headerMatches,
     logo,
+    avatarMenu,
     ...rest
   } = props;
   const location = useLocation();
@@ -64,6 +69,7 @@ const AppLayout: FC<ILayout> = (props) => {
               imageSrc={imageSrc}
               offset={isLaptop ? 80 : undefined}
               logo={logo}
+              avatarMenu={avatarMenu}
             />
           </Grid.Col>
         )}

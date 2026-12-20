@@ -10,3 +10,4 @@ export { default as HMChart } from './hm-chart';
 export type { ECOption, IHMChart } from './hm-chart';
 export * from './data-grid';
 export * from './flow-card';
+export * from './avatar-menu';

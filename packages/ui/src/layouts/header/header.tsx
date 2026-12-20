@@ -1,6 +1,6 @@
 /* eslint-disable react/require-default-props */
-import { SearchBar, ToggleThemeMode } from '@/molecules';
-import { Avatar, Box, Group, Portal, Title } from '@mantine/core';
+import { AvatarMenu, IAvatarMenuItem, SearchBar } from '@/molecules';
+import { Box, Group, Portal, Title } from '@mantine/core';
 import { spotlight } from '@mantine/spotlight';
 import { FC, ReactNode, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -17,10 +17,19 @@ interface IHeader {
   offset?: number;
   // the app's logo before the title, on phones, where the sidebar is hidden
   logo?: ReactNode;
+  // the entries of the menu that the avatar opens, after the light/dark switch
+  avatarMenu?: IAvatarMenuItem[];
 }
 
 const Header: FC<IHeader> = (props) => {
-  const { moduleName, modulePath, imageSrc, offset = 0, logo } = props;
+  const {
+    moduleName,
+    modulePath,
+    imageSrc,
+    offset = 0,
+    logo,
+    avatarMenu
+  } = props;
   const location = useLocation();
 
   useEffect(() => {
@@ -58,15 +67,7 @@ const Header: FC<IHeader> = (props) => {
             className={styles.searchBar}
             onClick={() => spotlight.open()}
           />
-          <ToggleThemeMode />
-          <Avatar
-            radius="xl"
-            mx="xs"
-            src={imageSrc}
-            style={(theme) => ({
-              color: theme.primaryColor
-            })}
-          />
+          <AvatarMenu imageSrc={imageSrc} items={avatarMenu} />
         </Box>
       </Box>
     </Portal>

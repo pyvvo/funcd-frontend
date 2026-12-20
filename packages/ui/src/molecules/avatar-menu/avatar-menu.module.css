@@ -1,0 +1,16 @@
+.root {
+  border-radius: 50%;
+}
+
+/* Fixed with no left side, the drawer would follow a padded body, such as
+   Storybook's. */
+.drawerInner {
+  left: 0;
+}
+
+/* As high as its entries. */
+.drawer {
+  height: auto;
+  border-top-left-radius: var(--mantine-card-border-radius);
+  border-top-right-radius: var(--mantine-card-border-radius);
+}

@@ -23,7 +23,10 @@ import {
   IconFileText,
   IconHome,
   IconLeaf,
-  IconShieldHalfFilled
+  IconLogout,
+  IconSettings,
+  IconShieldHalfFilled,
+  IconUser
 } from '@tabler/icons-react';
 import Chance from 'chance';
 import AL from './app-layout';
@@ -184,6 +187,25 @@ export const WithLogo: Story = {
   args: {
     ...AppLayout.args,
     logo: appLogo
+  },
+  argTypes: AppLayout.argTypes
+};
+
+// The avatar opens the user's menu: the light/dark switch, then the app's
+// entries; a drawer from the bottom on a phone.
+export const WithAvatarMenu: Story = {
+  args: {
+    ...WithLogo.args,
+    avatarMenu: [
+      { label: 'Profile', icon: IconUser, to: '/profile' },
+      { label: 'Settings', icon: IconSettings, to: '/settings' },
+      {
+        label: 'Sign out',
+        icon: IconLogout,
+        color: 'alert',
+        onClick: () => console.log('Sign out')
+      }
+    ]
   },
   argTypes: AppLayout.argTypes
 };
