@@ -1,26 +1,29 @@
 import {
   ActionIcon,
   ActionIconProps,
+  useComputedColorScheme,
   useMantineColorScheme
 } from '@mantine/core';
 import { IconMoonStars, IconSun } from '@tabler/icons-react';
 import { FC } from 'react';
 
 const ToggleThemeMode: FC<ActionIconProps> = (props) => {
-  const { colorScheme, toggleColorScheme } = useMantineColorScheme();
+  const { setColorScheme } = useMantineColorScheme();
+  // the theme on screen, also when the app follows the system's
+  const computedColorScheme = useComputedColorScheme('light', {
+    getInitialValueInEffect: true
+  });
+
+  const isDark = computedColorScheme === 'dark';
 
   return (
     <ActionIcon
       variant="default"
       mx="xs"
-      onClick={() => toggleColorScheme()}
+      onClick={() => setColorScheme(isDark ? 'light' : 'dark')}
       size={30}
       {...props}>
-      {colorScheme === 'dark' ? (
-        <IconSun size={16} />
-      ) : (
-        <IconMoonStars size={16} />
-      )}
+      {isDark ? <IconSun size={16} /> : <IconMoonStars size={16} />}
     </ActionIcon>
   );
 };
