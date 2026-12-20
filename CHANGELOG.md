@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/pyvvo/funcd-frontend/compare/v0.14.0...v0.15.0) (2026-12-20)
+
+
+### Features
+
+* **ui:** open a menu from the header's avatar, with the theme switch ([#70](https://github.com/pyvvo/funcd-frontend/issues/70)) ([45dcfc6](https://github.com/pyvvo/funcd-frontend/commit/45dcfc61c0f5762eb05ad5aad7f464b7cd996993))
+
 ## [0.14.0](https://github.com/pyvvo/funcd-frontend/compare/v0.13.0...v0.14.0) (2026-12-18)
 
 
