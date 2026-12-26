@@ -21,6 +21,8 @@ const chance = new Chance();
 export const _AvatarMenu: Story = {
   args: {
     imageSrc: chance.avatar({ protocol: 'https' }),
+    name: 'Alex Martin',
+    email: 'alex@example.com',
     items: [
       { label: 'Profile', icon: IconUser, to: '/profile' },
       { label: 'Settings', icon: IconSettings, to: '/settings' },
@@ -32,4 +34,14 @@ export const _AvatarMenu: Story = {
       }
     ]
   }
+};
+
+// Without an image, the avatar shows the initials of the name.
+export const Initials: Story = {
+  args: { ..._AvatarMenu.args, imageSrc: undefined }
+};
+
+// An app without a sign-in names nobody.
+export const Nobody: Story = {
+  args: { items: _AvatarMenu.args?.items }
 };

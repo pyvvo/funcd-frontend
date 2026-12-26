@@ -1,0 +1,51 @@
+/* The rows take the shape of the place they are given. */
+.root {
+  container-type: inline-size;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-height: 56px;
+  padding-block: var(--mantine-spacing-xs);
+
+  &:not(:first-of-type) {
+    border-top: 1px solid
+      light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+  }
+
+  @container (max-width: 420px) {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+}
+
+.away {
+  --avatar-bg: light-dark(
+    var(--mantine-color-gray-2),
+    var(--mantine-color-dark-5)
+  );
+  --avatar-color: var(--mantine-color-dimmed);
+}
+
+/* Two actions leave no room for an email on a narrow line: they go under it,
+   past the picture. */
+.actions {
+  display: flex;
+  flex: none;
+  gap: 4px;
+
+  &[data-two] {
+    @container (max-width: 420px) {
+      flex-basis: 100%;
+      padding-left: calc(36px + var(--mantine-spacing-sm) - 14px);
+    }
+  }
+}

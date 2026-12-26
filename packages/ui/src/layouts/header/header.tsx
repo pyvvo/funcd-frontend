@@ -14,6 +14,9 @@ interface IHeader {
   moduleName: string;
   modulePath?: string;
   imageSrc?: string;
+  // who is signed in, at the top of the avatar's menu
+  userName?: string;
+  userEmail?: string;
   offset?: number;
   // the app's logo before the title, on phones, where the sidebar is hidden
   logo?: ReactNode;
@@ -26,6 +29,8 @@ const Header: FC<IHeader> = (props) => {
     moduleName,
     modulePath,
     imageSrc,
+    userName,
+    userEmail,
     offset = 0,
     logo,
     avatarMenu
@@ -67,7 +72,12 @@ const Header: FC<IHeader> = (props) => {
             className={styles.searchBar}
             onClick={() => spotlight.open()}
           />
-          <AvatarMenu imageSrc={imageSrc} items={avatarMenu} />
+          <AvatarMenu
+            imageSrc={imageSrc}
+            name={userName}
+            email={userEmail}
+            items={avatarMenu}
+          />
         </Box>
       </Box>
     </Portal>

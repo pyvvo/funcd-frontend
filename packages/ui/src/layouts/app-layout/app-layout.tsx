@@ -16,6 +16,9 @@ interface headerMatch {
 interface ILayout {
   modules: IModuleLink[];
   imageSrc: string;
+  // who is signed in, at the top of the avatar's menu
+  userName?: string;
+  userEmail?: string;
   offset: number;
   withHeader?: boolean;
   headerMatches?: headerMatch[];
@@ -30,6 +33,8 @@ const AppLayout: FC<ILayout> = (props) => {
   const {
     modules,
     imageSrc,
+    userName,
+    userEmail,
     offset,
     withHeader = true,
     headerMatches,
@@ -67,6 +72,8 @@ const AppLayout: FC<ILayout> = (props) => {
               moduleName={moduleName}
               modulePath={modulePath}
               imageSrc={imageSrc}
+              userName={userName}
+              userEmail={userEmail}
               offset={isLaptop ? 80 : undefined}
               logo={logo}
               avatarMenu={avatarMenu}

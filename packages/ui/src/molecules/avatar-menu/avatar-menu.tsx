@@ -1,7 +1,6 @@
 import {
   Avatar,
   Divider,
-  Drawer,
   MantineColor,
   Menu,
   NavLink,
@@ -15,7 +14,9 @@ import { useDisclosure, useMediaQuery } from '@mantine/hooks';
 import { IconMoonStars, IconSun, TablerIcon } from '@tabler/icons-react';
 import { FC } from 'react';
 import { Link } from 'react-router-dom';
+import { TitleCell } from '../data-grid';
 import styles from './avatar-menu.module.css';
+import BottomDrawer from './bottom-drawer';
 
 export interface IAvatarMenuItem {
   label: string;
@@ -30,6 +31,10 @@ export interface IAvatarMenuItem {
 
 export interface IAvatarMenu extends UnstyledButtonProps {
   imageSrc?: string;
+  // who is signed in, at the top of the menu; without an image, the avatar
+  // shows the initials of the name
+  name?: string;
+  email?: string;
   // the app's entries, after the light/dark switch
   items?: IAvatarMenuItem[];
 }
@@ -49,7 +54,7 @@ const linkProps = (item: IAvatarMenuItem): any => {
 // The avatar opens a menu below it on a wide screen, and a drawer from the
 // bottom on a phone.
 const AvatarMenu: FC<IAvatarMenu> = (props) => {
-  const { imageSrc, items = [], ...rest } = props;
+  const { imageSrc, name, email, items = [], ...rest } = props;
   const theme = useMantineTheme();
   const isLaptop = useMediaQuery(`(min-width: ${theme.breakpoints.sm})`);
   const [opened, { open, close }] = useDisclosure(false);
@@ -67,10 +72,16 @@ const AvatarMenu: FC<IAvatarMenu> = (props) => {
     <Avatar
       radius="xl"
       src={imageSrc}
+      name={name}
+      color={name ? theme.primaryColor : undefined}
       style={(mantineTheme) => ({
         color: mantineTheme.primaryColor
       })}
     />
+  );
+  const title = name || email;
+  const person = title && (
+    <TitleCell title={title} subtitle={name && email} c="bright" />
   );
 
   if (isLaptop) {
@@ -86,6 +97,12 @@ const AvatarMenu: FC<IAvatarMenu> = (props) => {
           </UnstyledButton>
         </Menu.Target>
         <Menu.Dropdown>
+          {person && (
+            <>
+              <Menu.Label>{person}</Menu.Label>
+              <Menu.Divider />
+            </>
+          )}
           <Menu.Item
             leftSection={<ThemeModeIcon size={18} />}
             closeMenuOnClick={false}
@@ -118,14 +135,7 @@ const AvatarMenu: FC<IAvatarMenu> = (props) => {
         {...rest}>
         {avatar}
       </UnstyledButton>
-      <Drawer
-        opened={opened}
-        onClose={close}
-        position="bottom"
-        closeButtonProps={{ 'aria-label': 'Close the menu' }}
-        // above the bottom bar, whose z-index is 200
-        zIndex={300}
-        classNames={{ inner: styles.drawerInner, content: styles.drawer }}>
+      <BottomDrawer opened={opened} onClose={close} title={person}>
         <NavLink
           component="button"
           label={themeModeLabel}
@@ -146,7 +156,7 @@ const AvatarMenu: FC<IAvatarMenu> = (props) => {
             {...linkProps(item)}
           />
         ))}
-      </Drawer>
+      </BottomDrawer>
     </>
   );
 };
