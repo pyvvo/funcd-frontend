@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/pyvvo/funcd-frontend/compare/v0.16.0...v0.17.0) (2026-12-26)
+
+
+### Features
+
+* **ui:** add a people list, and name who is signed in in the avatar menu ([#76](https://github.com/pyvvo/funcd-frontend/issues/76)) ([d152d5b](https://github.com/pyvvo/funcd-frontend/commit/d152d5b4bcbd50253a8b688323f9d9d73781f415))
+
 ## [0.16.0](https://github.com/pyvvo/funcd-frontend/compare/v0.15.1...v0.16.0) (2026-12-26)
 
 
