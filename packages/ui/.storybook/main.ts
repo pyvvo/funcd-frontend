@@ -1,11 +1,13 @@
 import { dirname, join } from 'path';
 import { createRequire } from 'module';
 import type { StorybookConfig } from '@storybook/react-vite';
+import { enableBanking } from './enable-banking.ts';
 
 const require = createRequire(import.meta.url);
 
 const config: StorybookConfig = {
-  staticDirs: ['../public'],
+  // `public` is also copied into the published package, unlike `static`
+  staticDirs: ['../public', './static'],
   stories: ['../src/**/*.stories.tsx'],
 
   addons: [
@@ -25,6 +27,12 @@ const config: StorybookConfig = {
   },
 
   docs: {},
+
+  // the back end of the bank stories
+  viteFinal: (config) => ({
+    ...config,
+    plugins: [...(config.plugins ?? []), enableBanking()]
+  }),
 
   // async viteFinal(config: UserConfig, { configType }) {
   //   // return the customized config

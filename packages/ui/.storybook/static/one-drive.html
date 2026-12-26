@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>OneDrive</title>
+  </head>
+  <body>
+    <p>You can close this window.</p>
+    <script>
+      // Microsoft's sign-in ends here. Its answer goes to the story by a channel: the sign-in page may cut the link
+      // between this window and the one that opened it.
+      new BroadcastChannel('one-drive').postMessage(location.search);
+      history.replaceState(null, '', location.pathname);
+      window.close();
+    </script>
+  </body>
+</html>

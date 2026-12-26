@@ -1,0 +1,86 @@
+/* One panel for its three views: the choice of a source, in a dashed frame that
+   takes dropped files; the view of an opened source; and the files given. */
+.root {
+  padding: var(--mantine-spacing-xl) var(--mantine-spacing-lg);
+  border: 1px solid
+    light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  border-radius: var(--mantine-card-border-radius);
+  transition:
+    background-color 0.1s ease,
+    border-color 0.1s ease;
+
+  &[data-choice] {
+    border-style: dashed;
+    border-color: light-dark(
+      var(--mantine-color-gray-5),
+      var(--mantine-color-dark-3)
+    );
+  }
+
+  &[data-over] {
+    border-color: var(--mantine-primary-color-filled);
+    background-color: alpha(var(--mantine-primary-color-filled), 0.08);
+  }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 104px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  border-radius: var(--mantine-radius-lg);
+
+  &:hover:not(:disabled) .tileIcon {
+    border-color: var(--mantine-primary-color-filled);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.tileIcon {
+  border: 1px solid transparent;
+  transition: border-color 0.1s ease;
+}
+
+.files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--mantine-spacing-md);
+  padding-block: var(--mantine-spacing-xs);
+
+  &:not(:first-of-type) {
+    border-top: 1px solid
+      light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+  }
+}
+
+/* Under the name, past its icon. */
+.fileDetail {
+  grid-column: 1 / -1;
+  padding-left: calc(36px + var(--mantine-spacing-sm));
+  overflow-wrap: anywhere;
+}
+
+.list {
+  border: 1px solid
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+
+  &:focus {
+    outline: none;
+  }
+}
