@@ -1,0 +1,5 @@
+/* A long path goes on the next line. */
+.path {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
