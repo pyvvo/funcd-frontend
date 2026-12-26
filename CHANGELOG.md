@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/pyvvo/funcd-frontend/compare/v0.15.1...v0.16.0) (2026-12-26)
+
+
+### Features
+
+* **ui:** add a source picker, with views for cloud drives and banks ([#74](https://github.com/pyvvo/funcd-frontend/issues/74)) ([54f70b7](https://github.com/pyvvo/funcd-frontend/commit/54f70b74bd69f79a7073b547999d8d903a288eb5))
+
 ## [0.15.1](https://github.com/pyvvo/funcd-frontend/compare/v0.15.0...v0.15.1) (2026-12-20)
 
 
