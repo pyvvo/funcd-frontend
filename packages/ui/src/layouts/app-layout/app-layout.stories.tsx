@@ -191,11 +191,14 @@ export const WithLogo: Story = {
   argTypes: AppLayout.argTypes
 };
 
-// The avatar opens the user's menu: the light/dark switch, then the app's
-// entries; a drawer from the bottom on a phone.
+// The avatar opens the user's menu: who is signed in, the light/dark switch,
+// then the app's entries; a drawer from the bottom on a phone.
 export const WithAvatarMenu: Story = {
   args: {
     ...WithLogo.args,
+    imageSrc: '',
+    userName: 'Alex Martin',
+    userEmail: 'alex@example.com',
     avatarMenu: [
       { label: 'Profile', icon: IconUser, to: '/profile' },
       { label: 'Settings', icon: IconSettings, to: '/settings' },
