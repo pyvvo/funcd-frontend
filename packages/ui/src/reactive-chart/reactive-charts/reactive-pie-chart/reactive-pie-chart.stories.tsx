@@ -4,6 +4,7 @@ import {
   ReactiveChartDecorator
 } from '@/story-utils';
 import { chartData } from '@/story-utils/payload/chart.payload';
+import { Box } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react';
 import { ECElementEvent } from 'echarts/core';
 import { expect } from 'storybook/test';
@@ -160,4 +161,27 @@ export const TopAndHide: Story = {
       format: { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }
     }
   }
+};
+
+// In a narrow card the legend takes several lines, and the ring goes under them.
+export const Narrow: Story = {
+  decorators: [
+    (Story) => (
+      <Box w={240} h="100%">
+        <Story />
+      </Box>
+    )
+  ],
+  play: async ({ canvasElement, args: { chartKey } }) => {
+    const { chartRef } = getChartRef(canvasElement, chartKey);
+    await waitFor(async () => {
+      const { series } = getChartInstance(chartRef).getOption() as {
+        series: { center: number[]; radius: number[] }[];
+      };
+      const [{ center, radius }] = series;
+      // Three lines of names, of 20px each
+      await expect(center[1] - radius[1]).toBeGreaterThan(60);
+    });
+  },
+  args: TopAndHide.args
 };

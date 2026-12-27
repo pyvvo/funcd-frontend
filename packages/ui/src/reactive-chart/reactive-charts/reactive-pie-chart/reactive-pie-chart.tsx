@@ -20,6 +20,11 @@ import {
   useChartNames,
   useChartRows
 } from '../utils';
+import {
+  getLegendHeight,
+  getPiePlace,
+  getTotalSize
+} from './reactive-pie-chart.util';
 import { PieChartCustomProps } from './types';
 
 echarts.use([PieChart]);
@@ -32,14 +37,6 @@ const mergeSlices = (slices: INamedSum[]): INamedSum => ({
   value: getTotal(slices),
   rows: slices.flatMap(({ rows }) => rows)
 });
-
-// The total's font size, from 12 to 22px: it fits in the ring's hole, which is
-// half as wide as the chart's smaller side. A digit is 0.56 times as wide as
-// it is high.
-const getTotalSize = (total: string, side: number) => {
-  const fitting = Math.floor((side * 0.5 * 0.85) / (total.length * 0.56));
-  return Math.min(Math.max(fitting, 12), 22);
-};
 
 const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
   const {
@@ -90,7 +87,16 @@ const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
   const shown = slices.filter(({ name }) => !hiddenNames.includes(name));
   const total =
     donut && !error ? getValueFormatter(format)(getTotal(shown)) : '';
-  const totalSize = getTotalSize(total, Math.min(width, height));
+  const { y, outer, inner } = getPiePlace({
+    width,
+    height,
+    legendHeight: getLegendHeight({
+      names: slices.map(({ name }) => name),
+      fontFamily: theme.fontFamily,
+      width
+    })
+  });
+  const totalSize = getTotalSize(total, inner);
 
   const option = useMemo(() => {
     // The error card replaces the chart.
@@ -118,7 +124,7 @@ const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
         ? {
             text: total,
             left: '50%',
-            top: '55%',
+            top: y,
             textAlign: 'center',
             textVerticalAlign: 'middle',
             textStyle: { fontSize: totalSize, fontWeight: 600 }
@@ -130,8 +136,8 @@ const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
           // The one series keeps its id across updates, so the slices move to
           // their new values (see getSeriesIds).
           id: 'slices',
-          center: ['50%', '55%'],
-          radius: donut ? ['50%', '75%'] : '75%',
+          center: ['50%', y],
+          radius: donut ? [inner, outer] : outer,
           // The legend and the tooltip already name each slice.
           label: { show: false },
           itemStyle: {
@@ -164,6 +170,9 @@ const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
     donut,
     total,
     totalSize,
+    y,
+    outer,
+    inner,
     colors,
     format,
     options,
