@@ -38,8 +38,8 @@ const ReactiveDashboardWrapper: FC<IReactiveDashboardWrapper> = (props) => {
   const [value, setValue] = useState('');
 
   const handleChartClick = (params: IChartClickParams) => {
-    const { chartKey, row } = params;
-    setValue(JSON.stringify({ chartKey, row }));
+    const { chartKey, row, rows } = params;
+    setValue(JSON.stringify({ chartKey, row, rows }));
   };
 
   const modifiedChildren =
@@ -61,7 +61,7 @@ const ReactiveDashboardWrapper: FC<IReactiveDashboardWrapper> = (props) => {
     <Flex direction="column" gap="md">
       {modifiedChildren}
       <JsonInput
-        label="Clicked row"
+        label="Clicked rows"
         placeholder="Click a bar, a point or a slice"
         data-testid="chart-result"
         formatOnBlur

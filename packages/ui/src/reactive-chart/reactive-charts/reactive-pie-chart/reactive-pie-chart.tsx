@@ -1,10 +1,10 @@
 import HMChart, { ECOption } from '@/molecules/hm-chart';
 import {
   getPaletteColor,
-  getSeriesColors,
   getSurfaceColor
 } from '@/molecules/hm-chart/hm-chart.util';
-import { useComputedColorScheme, useMantineTheme } from '@mantine/core';
+import { Box, useComputedColorScheme, useMantineTheme } from '@mantine/core';
+import { useElementSize } from '@mantine/hooks';
 import { PieChart } from 'echarts/charts';
 import * as echarts from 'echarts/core';
 import { ECElementEvent } from 'echarts/core';
@@ -13,13 +13,33 @@ import { IReactiveChart } from '../types';
 import {
   ChartContainer,
   getFormatError,
+  getNamedSums,
   getValueFormatter,
+  INamedSum,
   mergeChartOptions,
+  useChartNames,
   useChartRows
 } from '../utils';
 import { PieChartCustomProps } from './types';
 
 echarts.use([PieChart]);
+
+const getTotal = (slices: INamedSum[]) =>
+  slices.reduce((sum, { value }) => sum + (value ?? 0), 0);
+
+const mergeSlices = (slices: INamedSum[]): INamedSum => ({
+  ...slices[0],
+  value: getTotal(slices),
+  rows: slices.flatMap(({ rows }) => rows)
+});
+
+// The total's font size, from 12 to 22px: it fits in the ring's hole, which is
+// half as wide as the chart's smaller side. A digit is 0.56 times as wide as
+// it is high.
+const getTotalSize = (total: string, side: number) => {
+  const fitting = Math.floor((side * 0.5 * 0.85) / (total.length * 0.56));
+  return Math.min(Math.max(fitting, 12), 22);
+};
 
 const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
   const {
@@ -28,40 +48,80 @@ const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
     title,
     options,
     data,
+    allData = data,
     loading,
+    filtersForm,
+    withCard,
     onChartClick,
     customProps
   } = props;
 
-  const { hidden, nameKey, valueKey, donut, colors, format } = customProps;
+  const { hidden, nameKey, valueKey, donut, colors, format, hide, top } =
+    customProps;
   const theme = useMantineTheme();
   const colorScheme = useComputedColorScheme('light');
+  const { ref, width, height } = useElementSize();
   const { rows, flatRows } = useChartRows({ data, dataKey });
+  const {
+    hidden: hiddenNames,
+    getDrawn,
+    getColors,
+    getSelected,
+    onLegendSelect
+  } = useChartNames({
+    hide,
+    filtersForm,
+    data: allData,
+    dataKey,
+    nameKey,
+    valueKey,
+    top
+  });
   const error = getFormatError([format]);
+  const slices = useMemo(
+    () =>
+      getDrawn(
+        getNamedSums({ rows, flatRows, nameKey, valueKey }),
+        mergeSlices
+      ),
+    [rows, flatRows, nameKey, valueKey, getDrawn]
+  );
+  // A donut shows in its middle the total of what the ring shows.
+  const shown = slices.filter(({ name }) => !hiddenNames.includes(name));
+  const total =
+    donut && !error ? getValueFormatter(format)(getTotal(shown)) : '';
+  const totalSize = getTotalSize(total, Math.min(width, height));
 
   const option = useMemo(() => {
     // The error card replaces the chart.
     if (error) return {};
-    const seriesColors = getSeriesColors(theme, colorScheme);
-    // Without a format, the same as the total's toLocaleString().
-    const formatValue = getValueFormatter(format);
-    const total = flatRows.reduce(
-      (sum, row) => sum + (Number(row[valueKey]) || 0),
-      0
-    );
+    const names = slices.map(({ name }) => name);
+    const nameColors = getColors(names);
     const chartOption: ECOption = {
-      dataset: { source: flatRows, dimensions: [nameKey, valueKey] },
+      dataset: {
+        source: slices.map(({ name, value }) => ({
+          [nameKey]: name,
+          [valueKey]: value
+        })),
+        dimensions: [nameKey, valueKey]
+      },
       tooltip: { trigger: 'item' },
-      legend: { top: 0, right: 0, icon: 'circle', itemWidth: 8, itemHeight: 8 },
-      // A donut shows its total in the middle.
-      title: donut
+      legend: {
+        top: 0,
+        right: 0,
+        icon: 'circle',
+        itemWidth: 8,
+        itemHeight: 8,
+        selected: getSelected(names)
+      },
+      title: total
         ? {
-            text: formatValue(total),
+            text: total,
             left: '50%',
             top: '55%',
             textAlign: 'center',
             textVerticalAlign: 'middle',
-            textStyle: { fontSize: 22, fontWeight: 600 }
+            textStyle: { fontSize: totalSize, fontWeight: 600 }
           }
         : undefined,
       series: [
@@ -80,21 +140,15 @@ const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
             borderWidth: 2,
             borderRadius: 4,
             // A slice named in `colors` wears that palette, for a status.
-            ...(colors && {
-              color: ({
-                name,
-                dataIndex
-              }: {
-                name: string;
-                dataIndex: number;
-              }) =>
-                colors[name]
-                  ? getPaletteColor(theme, colors[name], colorScheme)
-                  : seriesColors[dataIndex % seriesColors.length]
-            })
+            color: ({ name }: { name: string }) =>
+              colors?.[name]
+                ? getPaletteColor(theme, colors[name], colorScheme)
+                : nameColors[name]
           },
           encode: { itemName: nameKey, value: valueKey },
-          ...(format && { tooltip: { valueFormatter: formatValue } })
+          ...(format && {
+            tooltip: { valueFormatter: getValueFormatter(format) }
+          })
         }
       ]
     };
@@ -102,10 +156,14 @@ const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
     return mergeChartOptions(chartOption, options);
   }, [
     error,
-    flatRows,
+    slices,
+    getColors,
+    getSelected,
     nameKey,
     valueKey,
     donut,
+    total,
+    totalSize,
     colors,
     format,
     options,
@@ -116,26 +174,31 @@ const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
   const handleClick = useCallback(
     (event: ECElementEvent) => {
       if (onChartClick) {
-        onChartClick({ chartKey, row: rows[event.dataIndex], event });
+        const { rows: sliceRows } = slices[event.dataIndex];
+        onChartClick({ chartKey, row: sliceRows[0], rows: sliceRows, event });
       }
     },
-    [chartKey, onChartClick, rows]
+    [chartKey, onChartClick, slices]
   );
 
   return (
     <ChartContainer
       chartKey={chartKey}
       title={title}
+      withCard={withCard}
       hidden={hidden}
       loading={loading}
       isEmpty={flatRows.length === 0}
       error={error}>
-      <HMChart
-        option={option}
-        loading={loading}
-        onClick={handleClick}
-        style={{ height: '100%' }}
-      />
+      <Box ref={ref} h="100%">
+        <HMChart
+          option={option}
+          loading={loading}
+          onClick={handleClick}
+          onLegendSelect={onLegendSelect}
+          style={{ height: '100%' }}
+        />
+      </Box>
     </ChartContainer>
   );
 };

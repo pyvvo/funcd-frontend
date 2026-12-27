@@ -67,6 +67,28 @@ export const MultipleSeries: Story = {
   }
 };
 
+// A slider under the lines keeps some of the months: drag its ends, or the
+// part between them. The range is in the form, as a field's value is.
+export const Range: Story = {
+  args: {
+    chartKey: 'spent-per-month',
+    dataKey: 'monthlyBalance',
+    title: 'Spent per month',
+    customProps: {
+      xKey: 'month',
+      area: true,
+      range: { fieldKey: 'period' },
+      series: [
+        {
+          key: 'spent',
+          name: 'Spent',
+          format: { style: 'currency', currency: 'EUR' }
+        }
+      ]
+    }
+  }
+};
+
 export const Formatted: Story = {
   args: {
     chartKey: 'duration-formatted',

@@ -2,10 +2,12 @@ import DynamicField from '@/reactive-form/form/dynamic-field';
 import { IReactiveFieldMeta } from '@/reactive-form/form/types';
 import { FormProps, JSONData } from '@/types';
 import { Box, Stack } from '@mantine/core';
+import { useForm } from 'react-hook-form';
 import LayoutGrid from '../dashboard-layout/layout-grid';
 import LayoutGridItem from '../dashboard-layout/layout-grid-item';
 import { IChartClickParams } from '../reactive-charts/types';
 import ChartGroup from './chart-group';
+import ChartViews from './chart-views';
 import DynamicChart from './dynamic-chart';
 import styles from './reactive-dashboard.module.css';
 import { IReactiveChartMeta } from './types';
@@ -15,7 +17,9 @@ export interface IDashboardFilters<TFilterValues extends JSONData> {
   meta: IReactiveFieldMeta<TFilterValues>[];
   /**
    * The form that holds the filters' values: the caller watches it and passes
-   * the rows that the values keep as `data`
+   * the rows that the values keep as `data`. The charts' own controls, such as
+   * a bar chart's `range`, keep their values in it too, under their
+   * `fieldKey`: to load rows again, watch the filters' keys alone.
    */
   form: FormProps<TFilterValues>;
 }
@@ -41,6 +45,15 @@ const ReactiveDashboard = <
   props: IReactiveDashboard<TChartData, TFilterValues>
 ) => {
   const { meta, data, loading, rowHeight, filters, onChartClick } = props;
+  // Without a filter bar, the charts share their controls' values all the same.
+  const ownForm = useForm<TFilterValues>();
+  const filtersForm = filters?.form ?? ownForm;
+  const chartProps = {
+    data,
+    loading,
+    filtersForm: filtersForm as FormProps<JSONData>,
+    onChartClick
+  };
 
   return (
     <Stack gap="xl">
@@ -66,13 +79,11 @@ const ReactiveDashboard = <
           component={<LayoutGrid rowHeight={rowHeight} />}>
           {charts.map((chart) => (
             <LayoutGridItem key={chart.chartKey} layout={chart.layout}>
-              <DynamicChart
-                chart={chart}
-                data={data}
-                loading={loading}
-                filtersForm={filters?.form as FormProps<JSONData> | undefined}
-                onChartClick={onChartClick}
-              />
+              {'views' in chart ? (
+                <ChartViews chart={chart} {...chartProps} />
+              ) : (
+                <DynamicChart chart={chart} {...chartProps} />
+              )}
             </LayoutGridItem>
           ))}
         </ChartGroup>

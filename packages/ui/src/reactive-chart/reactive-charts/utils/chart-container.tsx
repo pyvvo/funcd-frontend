@@ -5,6 +5,10 @@ import styles from './chart-container.module.css';
 interface IChartContainer {
   chartKey: string;
   title: string;
+  /** Shown on the right of the title */
+  rightSection?: ReactNode;
+  /** Draws the card and the title around the chart */
+  withCard?: boolean;
   hidden?: boolean;
   loading?: boolean;
   isEmpty?: boolean;
@@ -14,15 +18,31 @@ interface IChartContainer {
 }
 
 const ChartContainer: FC<IChartContainer> = (props) => {
-  const { chartKey, title, hidden, loading, isEmpty, error, children } = props;
+  const {
+    chartKey,
+    title,
+    rightSection,
+    withCard = true,
+    hidden,
+    loading,
+    isEmpty,
+    error,
+    children
+  } = props;
   const message =
     error ?? (isEmpty && !loading ? 'Nothing to show' : undefined);
 
   return (
-    <Box p="lg" className={styles.root} mod={{ hidden }} data-testid={chartKey}>
-      <Title order={5} className={styles.title}>
-        {title}
-      </Title>
+    <Box
+      className={styles.root}
+      mod={{ hidden, 'with-card': withCard }}
+      data-testid={withCard ? chartKey : undefined}>
+      {withCard && (
+        <Box className={styles.header}>
+          <Title order={5}>{title}</Title>
+          {rightSection}
+        </Box>
+      )}
       {message ? (
         <Text
           size="sm"

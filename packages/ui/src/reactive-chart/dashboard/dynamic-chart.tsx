@@ -1,24 +1,60 @@
 import { FormProps, JSONData } from '@/types';
 import { getValuePath } from '@/utils';
-import { FC, useMemo } from 'react';
+import { FC, useDeferredValue, useMemo } from 'react';
+import { useWatch } from 'react-hook-form';
 import ChartBuilder from '../chart-builder';
-import { IChartClickParams } from '../reactive-charts/types';
-import { ChartContainer } from '../reactive-charts/utils';
+import { IChartClickParams, IChartFilter } from '../reactive-charts/types';
+import {
+  ChartContainer,
+  getKeptData,
+  getSingleValues
+} from '../reactive-charts/utils';
 import { IDynamicChartMeta } from './types';
 
-interface IDynamicChart {
+const noFilters: IChartFilter[] = [];
+
+export interface IDynamicChart {
   chart: IDynamicChartMeta;
   data: JSONData;
   loading?: boolean;
-  /** The form of the dashboard's filter bar, for a card's callbacks */
-  filtersForm?: FormProps<JSONData>;
+  /** The dashboard's form: its filter bar's values and its charts' controls' */
+  filtersForm: FormProps<JSONData>;
+  withCard?: boolean;
   onChartClick?: (params: IChartClickParams) => void;
 }
 
 const DynamicChart: FC<IDynamicChart> = (props) => {
-  const { chart, data, loading, filtersForm, onChartClick } = props;
-  const { chartKey, dataKey, title, type, options, customProps } = chart;
+  const { chart, data, loading, filtersForm, withCard, onChartClick } = props;
+  const {
+    chartKey,
+    dataKey,
+    title,
+    type,
+    options,
+    customProps,
+    filteredBy = noFilters
+  } = chart;
   const RenderChart = useMemo(() => ChartBuilder.getChart(type), [type]);
+  const followedKeys = useMemo(
+    () => filteredBy.map(({ fieldKey }) => fieldKey),
+    [filteredBy]
+  );
+  const values = useWatch({
+    control: filtersForm.control,
+    name: followedKeys
+  });
+  const kept = useMemo(() => {
+    const params = { data, dataKey, filteredBy };
+    return {
+      data: getKeptData({ ...params, values }),
+      allData: getKeptData({ ...params, values: getSingleValues(values) })
+    };
+  }, [data, dataKey, filteredBy, values]);
+  // A chart that follows others is drawn right after them. New rows, such as
+  // another year's, may end the range that it follows: it then goes straight
+  // to its new rows, without an instant where the range keeps none.
+  const following = useDeferredValue(kept);
+  const drawn = filteredBy.length > 0 ? following : { data, allData: data };
 
   // A saved meta can be stale: check what a widget can't draw before
   // rendering it, and show an error card instead of crashing the dashboard.
@@ -35,7 +71,14 @@ const DynamicChart: FC<IDynamicChart> = (props) => {
   }
 
   if (!RenderChart || error) {
-    return <ChartContainer chartKey={chartKey} title={title} error={error} />;
+    return (
+      <ChartContainer
+        chartKey={chartKey}
+        title={title}
+        withCard={withCard}
+        error={error}
+      />
+    );
   }
 
   return (
@@ -44,9 +87,11 @@ const DynamicChart: FC<IDynamicChart> = (props) => {
       dataKey={dataKey}
       title={title}
       options={options}
-      data={data}
+      data={drawn.data}
+      allData={drawn.allData}
       loading={loading}
       filtersForm={filtersForm}
+      withCard={withCard}
       onChartClick={onChartClick}
       customProps={customProps}
     />
