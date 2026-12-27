@@ -13,7 +13,10 @@ import styles from './reactive-dashboard.module.css';
 import { IReactiveChartMeta } from './types';
 
 export interface IDashboardFilters<TFilterValues extends JSONData> {
-  /** The bar's fields, as ReactiveForm takes them */
+  /**
+   * The bar's fields, as ReactiveForm takes them. Without a field no bar shows,
+   * and the form still holds the values of the charts' own controls.
+   */
   meta: IReactiveFieldMeta<TFilterValues>[];
   /**
    * The form that holds the filters' values: the caller watches it and passes
@@ -48,6 +51,7 @@ const ReactiveDashboard = <
   // Without a filter bar, the charts share their controls' values all the same.
   const ownForm = useForm<TFilterValues>();
   const filtersForm = filters?.form ?? ownForm;
+  const filterFields = filters?.meta.flatMap(({ fields }) => fields) ?? [];
   const chartProps = {
     data,
     loading,
@@ -57,19 +61,17 @@ const ReactiveDashboard = <
 
   return (
     <Stack gap="xl">
-      {filters && (
+      {filters && filterFields.length > 0 && (
         <Box className={styles.filters} data-testid="dashboard-filters">
-          {filters.meta
-            .flatMap(({ fields }) => fields)
-            .map((field) => (
-              <Box key={field.fieldKey} className={styles.filter}>
-                <DynamicField
-                  field={field}
-                  form={filters.form}
-                  errors={filters.form.formState.errors}
-                />
-              </Box>
-            ))}
+          {filterFields.map((field) => (
+            <Box key={field.fieldKey} className={styles.filter}>
+              <DynamicField
+                field={field}
+                form={filters.form}
+                errors={filters.form.formState.errors}
+              />
+            </Box>
+          ))}
         </Box>
       )}
       {meta.map(({ groupKey, name, charts }) => (
