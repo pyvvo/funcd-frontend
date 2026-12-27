@@ -98,12 +98,7 @@ const ReactivePeriod: FC<IReactiveField<PeriodCustomProps>> = (props) => {
 
         return (
           <Input.Wrapper {...wrapperProps}>
-            <Group
-              gap="xs"
-              wrap="nowrap"
-              ref={ref}
-              onBlur={onBlur}
-              data-testid={fieldKey}>
+            <Group gap="xs" ref={ref} onBlur={onBlur} data-testid={fieldKey}>
               <SegmentedControl
                 size={size}
                 disabled={disabled}
