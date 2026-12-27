@@ -1,8 +1,21 @@
-import { Button, Group, Stack, StackProps, Text } from '@mantine/core';
-import { IconRefresh } from '@tabler/icons-react';
+import {
+  ActionIcon,
+  Button,
+  Group,
+  Stack,
+  StackProps,
+  Text
+} from '@mantine/core';
+import {
+  IconFolder,
+  IconFolderPlus,
+  IconRefresh,
+  IconX
+} from '@tabler/icons-react';
 import { FC, useState } from 'react';
 import { TimeAgoCell } from '../data-grid';
 import DriveFolders from './drive-folders';
+import styles from './drive-source.module.css';
 import { DriveStatusType, IDriveFolder, IDriveItem } from './types';
 
 export interface IDriveSource extends StackProps {
@@ -13,8 +26,11 @@ export interface IDriveSource extends StackProps {
   notice?: string;
   /** The account it is connected to */
   account?: string;
-  /** The folder it reads; once connected, it asks for one that is not set */
-  folder?: IDriveFolder;
+  /** The folders it reads; once connected, it asks for one when it has none */
+  folders?: IDriveFolder[];
+  /** The extensions of the files that it reads, such as `csv`: the choice of
+   * folders shows the others dimmed */
+  formats?: string[];
   lastSync?: Date;
   /** How many files the last sync found that it did not know */
   newFiles?: number;
@@ -25,41 +41,45 @@ export interface IDriveSource extends StackProps {
   onConnect: () => void;
   /** Also called to give up a sign-in that is not over */
   onDisconnect: () => void;
-  onFolderChange: (folder: IDriveFolder) => void;
+  /** Called with one folder or several, chosen together */
+  onFoldersAdd: (folders: IDriveFolder[]) => void;
+  /** Called to read a folder no more; what came from it stays */
+  onFolderRemove: (folder: IDriveFolder) => void;
   onSync: () => void;
 }
 
-// A folder of a drive that a person connects: they sign in, choose the folder,
-// and see how its sync goes. The app holds the connection.
+// The folders of a drive that a person connects: they sign in, choose the
+// folders, and see how their sync goes. The app holds the connection.
 const DriveSource: FC<IDriveSource> = (props) => {
   const {
     label,
     status,
     notice,
     account,
-    folder,
+    folders = [],
+    formats,
     lastSync,
     newFiles,
     error,
     loadItems,
     onConnect,
     onDisconnect,
-    onFolderChange,
+    onFoldersAdd,
+    onFolderRemove,
     onSync,
     ...rest
   } = props;
-  const [isChanging, setIsChanging] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
 
-  const handleChoose = (chosen: IDriveFolder) => {
-    setIsChanging(false);
-    onFolderChange(chosen);
+  const handleChoose = (chosen: IDriveFolder[]) => {
+    setIsAdding(false);
+    onFoldersAdd(chosen);
   };
 
   const isConnecting = status === 'connecting';
   const isSyncing = status === 'syncing';
-  const rows = folder && [
+  const rows = [
     { label: 'Account', value: account },
-    { label: 'Folder', value: folder.path },
     {
       label: 'Last sync',
       value: isSyncing
@@ -67,7 +87,7 @@ const DriveSource: FC<IDriveSource> = (props) => {
         : lastSync && <TimeAgoCell date={lastSync} ff="text" />
     },
     { label: 'New files', value: newFiles }
-  ];
+  ].filter(({ value }) => value !== undefined);
 
   return (
     <Stack gap="md" {...rest}>
@@ -89,27 +109,53 @@ const DriveSource: FC<IDriveSource> = (props) => {
             )}
           </Group>
         </>
-      ) : !rows || isChanging ? (
+      ) : folders.length === 0 || isAdding ? (
         <DriveFolders
+          folders={folders}
+          formats={formats}
           loadItems={loadItems}
           onChoose={handleChoose}
-          onCancel={folder ? () => setIsChanging(false) : undefined}
+          onCancel={folders.length > 0 ? () => setIsAdding(false) : undefined}
         />
       ) : (
         <>
           <Stack gap="xs">
-            {rows
-              .filter(({ value }) => value !== undefined)
-              .map((row) => (
-                <Group key={row.label} justify="space-between" wrap="nowrap">
-                  <Text size="sm" c="dimmed" flex="none">
-                    {row.label}
+            {folders.map((folder) => (
+              <Group key={folder.id} gap="xs" wrap="nowrap">
+                <IconFolder size={18} stroke={1.5} className={styles.icon} />
+                <Stack gap={0} flex={1} miw={0}>
+                  <Text size="sm" className={styles.folder}>
+                    {folder.path}
                   </Text>
-                  <Text component="div" size="sm" truncate>
-                    {row.value}
-                  </Text>
-                </Group>
-              ))}
+                  {folder.error && (
+                    <Text size="xs" c="red">
+                      {folder.error}
+                    </Text>
+                  )}
+                </Stack>
+                <ActionIcon
+                  size="sm"
+                  variant="subtle"
+                  aria-label={`Remove ${folder.path}`}
+                  onClick={() => onFolderRemove(folder)}>
+                  <IconX size={16} stroke={1.5} />
+                </ActionIcon>
+              </Group>
+            ))}
+            <Text size="xs" c="dimmed">
+              Read with the folders inside. The files received from a folder
+              that you remove stay.
+            </Text>
+            {rows.map((row) => (
+              <Group key={row.label} justify="space-between" wrap="nowrap">
+                <Text size="sm" c="dimmed" flex="none">
+                  {row.label}
+                </Text>
+                <Text component="div" size="sm" truncate>
+                  {row.value}
+                </Text>
+              </Group>
+            ))}
           </Stack>
           <Group gap="xs">
             <Button
@@ -122,8 +168,9 @@ const DriveSource: FC<IDriveSource> = (props) => {
             <Button
               size="xs"
               variant="subtle"
-              onClick={() => setIsChanging(true)}>
-              Change folder
+              leftSection={<IconFolderPlus size={16} />}
+              onClick={() => setIsAdding(true)}>
+              Add folders
             </Button>
             <Button
               size="xs"

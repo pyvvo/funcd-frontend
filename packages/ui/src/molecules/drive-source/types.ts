@@ -1,4 +1,4 @@
-/** Where a drive's connection is, and whether its folder is being read */
+/** Where a drive's connection is, and whether its folders are being read */
 export type DriveStatusType =
   | 'disconnected'
   | 'connecting'
@@ -15,4 +15,6 @@ export interface IDriveItem {
 export interface IDriveFolder {
   id: string;
   path: string;
+  /** Why it is not read, such as a folder that is no longer there */
+  error?: string;
 }

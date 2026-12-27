@@ -29,13 +29,13 @@ interface IUseDrive {
   onFile?: (file: ISourcePickerFile) => void;
 }
 
-// An app's side of a drive: it holds the connection and the chosen folder, and
+// An app's side of a drive: it holds the connection and the chosen folders, and
 // each sync downloads the files that no sync before it could.
 export const useDrive = (params: IUseDrive) => {
   const { drive, notice, formats = [], onFile } = params;
   const [status, setStatus] = useState<DriveStatusType>('disconnected');
   const [account, setAccount] = useState<string>();
-  const [folder, setFolder] = useState<IDriveFolder>();
+  const [folders, setFolders] = useState<IDriveFolder[]>([]);
   const [lastSync, setLastSync] = useState<Date>();
   const [newFiles, setNewFiles] = useState<number>();
   const [error, setError] = useState<string>();
@@ -66,23 +66,29 @@ export const useDrive = (params: IUseDrive) => {
     known.current.clear();
     setError(undefined);
     setAccount(undefined);
-    setFolder(undefined);
+    setFolders([]);
     setLastSync(undefined);
     setNewFiles(undefined);
     setStatus('disconnected');
   };
 
-  const sync = async ({ id, path: folderPath }: IDriveFolder) => {
+  const sync = async (chosen: IDriveFolder[]) => {
     turn.current += 1;
     const mine = turn.current;
     setError(undefined);
     setStatus('syncing');
     try {
-      const found = (await drive.loadFiles(id)).map((file) => ({
-        ...file,
-        path: `${label}/${folderPath}/${file.path}`
-      }));
-      const unknown = found.filter(({ path }) => !known.current.has(path));
+      const found = await Promise.all(
+        chosen.map(async ({ id, path: folderPath }) =>
+          (await drive.loadFiles(id)).map((file) => ({
+            ...file,
+            path: `${label}/${folderPath}/${file.path}`
+          }))
+        )
+      );
+      const unknown = found
+        .flat()
+        .filter(({ path }) => !known.current.has(path));
       const isTaken = (path: string) =>
         formats.length === 0 ||
         formats.some((format) => path.toLowerCase().endsWith(`.${format}`));
@@ -133,18 +139,22 @@ export const useDrive = (params: IUseDrive) => {
     notice,
     status,
     account,
-    folder,
+    folders,
+    formats: formats.length > 0 ? formats : undefined,
     lastSync,
     newFiles,
     error,
     loadItems: drive.loadItems,
     onConnect: () => void handleConnect(),
     onDisconnect: handleDisconnect,
-    onFolderChange: (chosen) => {
-      setFolder(chosen);
+    onFoldersAdd: (added) => {
+      const chosen = [...folders, ...added];
+      setFolders(chosen);
       void sync(chosen);
     },
-    onSync: () => folder && void sync(folder)
+    onFolderRemove: ({ id }) =>
+      setFolders(folders.filter((folder) => folder.id !== id)),
+    onSync: () => void sync(folders)
   };
 
   const source: ISourcePickerSource = {
