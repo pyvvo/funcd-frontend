@@ -5,6 +5,7 @@ import {
 } from '@/story-utils';
 import { chartData } from '@/story-utils/payload/chart.payload';
 import type { Meta, StoryObj } from '@storybook/react';
+import { ECElementEvent } from 'echarts/core';
 import { expect } from 'storybook/test';
 import { waitFor, within } from 'storybook/test';
 import { ReactiveChartStoryType } from '../types';
@@ -116,6 +117,54 @@ export const SplitBy: Story = {
       splitBy: 'category',
       xValues: months,
       stacked: true,
+      series: [
+        {
+          key: 'amount',
+          name: 'Other',
+          format: { style: 'currency', currency: 'EUR' }
+        }
+      ]
+    }
+  }
+};
+
+// The two largest categories of the year, and the rest as one. A click on a bar
+// gives all its rows.
+export const Top: Story = {
+  play: async ({ canvasElement, args: { chartKey } }) => {
+    const { chartRef, resultRef } = getChartRef(canvasElement, chartKey);
+
+    await waitFor(async () => {
+      await expect(getChartInstance(chartRef).getOption().series).toMatchObject(
+        [{ name: 'Rent' }, { name: 'Groceries' }, { name: 'Others' }]
+      );
+    });
+    // January's bar of `Others`
+    getChartInstance(chartRef).trigger('click', {
+      seriesIndex: 2,
+      dataIndex: 0
+    } as ECElementEvent);
+    await waitFor(async () => {
+      await expect(JSON.parse(resultRef.value)).toEqual({
+        chartKey,
+        row: { month: 'Jan', category: 'Transport', amount: 86.4 },
+        rows: [
+          { month: 'Jan', category: 'Transport', amount: 86.4 },
+          { month: 'Jan', category: null, amount: 45.9 }
+        ]
+      });
+    });
+  },
+  args: {
+    chartKey: 'largest-expenses-per-month',
+    dataKey: 'monthlyExpenses',
+    title: 'Expenses per month',
+    customProps: {
+      xKey: 'month',
+      splitBy: 'category',
+      xValues: months,
+      stacked: true,
+      top: 2,
       series: [
         {
           key: 'amount',

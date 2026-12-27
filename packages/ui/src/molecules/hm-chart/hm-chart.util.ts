@@ -51,6 +51,12 @@ export const getSeriesColors = (
 ) =>
   seriesColors[colorScheme].map(([color, shade]) => theme.colors[color][shade]);
 
+/** A color for what stands back: axis labels, or the rest of the names */
+export const getMutedColor = (
+  theme: MantineTheme,
+  colorScheme: 'light' | 'dark'
+) => (colorScheme === 'dark' ? theme.colors.dark[2] : theme.colors.gray[6]);
+
 /** The chart card's background, used for the gaps and rings between marks */
 export const getSurfaceColor = (
   theme: MantineTheme,
@@ -63,7 +69,8 @@ export const getChartTheme = (
 ) => {
   const isDark = colorScheme === 'dark';
   const textColor = isDark ? theme.colors.dark[0] : theme.colors.gray[7];
-  const mutedColor = isDark ? theme.colors.dark[2] : theme.colors.gray[6];
+  const mutedColor = getMutedColor(theme, colorScheme);
+  const inactiveColor = isDark ? theme.colors.dark[3] : theme.colors.gray[4];
   const axisColor = isDark ? theme.colors.dark[4] : theme.colors.gray[3];
   const splitColor = isDark ? theme.colors.dark[5] : theme.colors.gray[2];
   const accentColor = getPaletteColor(theme, 'primary', colorScheme);
@@ -94,7 +101,15 @@ export const getChartTheme = (
     backgroundColor: 'transparent',
     textStyle: { fontFamily: theme.fontFamily, color: textColor },
     title: { textStyle: { color: textColor } },
-    legend: { textStyle: { color: textColor } },
+    legend: {
+      textStyle: { color: textColor },
+      inactiveColor,
+      // The marks' border, which splits them in the card's color
+      inactiveBorderColor: getSurfaceColor(theme, colorScheme),
+      pageIconColor: textColor,
+      pageIconInactiveColor: inactiveColor,
+      pageTextStyle: { color: mutedColor }
+    },
     tooltip: {
       backgroundColor: isDark ? theme.colors.dark[6] : theme.white,
       borderWidth: 0,

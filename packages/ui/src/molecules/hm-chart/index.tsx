@@ -105,6 +105,11 @@ export interface IHMChart {
    */
   zoom?: IChartZoom | null;
   onClick?: (params: ECElementEvent) => void;
+  /**
+   * Called when the reader clicks a name in the legend, with whether each name
+   * is shown
+   */
+  onLegendSelect?: (selected: Record<string, boolean>) => void;
   /** Called while the reader moves the option's `dataZoom` slider */
   onZoom?: (zoom: IChartZoom) => void;
 }
@@ -123,6 +128,7 @@ const HMChart: FC<IHMChart> = (props) => {
     theme,
     zoom,
     onClick,
+    onLegendSelect,
     onZoom
   } = props;
   const chartRef = useRef<HTMLDivElement>(null);
@@ -206,6 +212,21 @@ const HMChart: FC<IHMChart> = (props) => {
       if (!chart.isDisposed()) chart.off('click', onClick);
     };
   }, [onClick]);
+
+  useEffect(() => {
+    if (chartRef.current === null || !onLegendSelect) return;
+    const chart = getInstanceByDom(chartRef.current);
+    if (!chart) return;
+    const handleLegendSelect = (event: unknown) =>
+      onLegendSelect((event as { selected: Record<string, boolean> }).selected);
+    chart.on('legendselectchanged', handleLegendSelect);
+
+    return () => {
+      if (!chart.isDisposed()) {
+        chart.off('legendselectchanged', handleLegendSelect);
+      }
+    };
+  }, [onLegendSelect]);
 
   useEffect(() => {
     if (chartRef.current === null || !onZoom) return;

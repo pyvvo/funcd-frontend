@@ -93,6 +93,18 @@ export const chartData = {
   ],
   monthlyBalance,
   monthlyExpenses,
+  // More categories than a chart has colors for.
+  spendingByCategory: [
+    { category: 'Eating out', amount: 2480 },
+    { category: 'Groceries', amount: 5210 },
+    { category: 'Health', amount: 460 },
+    { category: 'Housing', amount: 11400 },
+    { category: 'Shopping', amount: 2120 },
+    { category: 'Subscriptions', amount: 655 },
+    { category: 'Transfers', amount: 24150 },
+    { category: 'Transport', amount: 1530 },
+    { category: 'Travel', amount: 3180 }
+  ],
   // The year's totals of `monthlyExpenses`.
   expensesByCategory: [
     { category: 'Rent', amount: 13500 },

@@ -7,8 +7,13 @@ export type ChartType = 'bar' | 'line' | 'pie' | 'card';
 
 export interface IChartClickParams {
   chartKey: string;
-  /** The clicked row, as it is in `data` */
+  /** The clicked row, as it is in `data`: the first of `rows` */
   row: JSONData;
+  /**
+   * The rows of the clicked bar, point or slice, as they are in `data`: all
+   * those that it adds up
+   */
+  rows: JSONData[];
   event: ECElementEvent;
 }
 
@@ -48,11 +53,19 @@ export interface IChartControl {
 export type ChartRangeType = { from: string | number; to: string | number };
 
 /**
+ * The value of a `hide` control: the names that the reader hides. `Others`,
+ * which a chart's `top` makes of the smallest ones, is no row's name: while it
+ * is hidden, `others` holds the names that it stands for.
+ */
+export type ChartHiddenType = { hidden: string[]; others?: string[] };
+
+/**
  * A value of the dashboard's form that a chart follows: the chart draws the
  * rows that the value keeps. A range, such as another chart's `range`, keeps
  * the rows between its two ends, compared as text or as numbers, which suits
- * dates, `YYYY-MM` months and numbers. A single value, such as a select's,
- * keeps the rows that hold it, and an empty one keeps them all.
+ * dates, `YYYY-MM` months and numbers. The names that another chart's `hide`
+ * holds drop their rows; a row without a name stays. A single value, such as a
+ * select's, keeps the rows that hold it, and an empty one keeps them all.
  */
 export interface IChartFilter<TRow extends JSONData = JSONData> {
   /** Key of the value in the form */
@@ -78,6 +91,12 @@ export interface IReactiveChart<
   /** ECharts option merged last, for what the custom props don't cover */
   options?: ECOption;
   data: TChartData;
+  /**
+   * `data` before the range and the hidden names that the chart follows, when
+   * it differs: a name takes its place and its color from all these rows, and
+   * keeps them while the reader moves the range
+   */
+  allData?: TChartData;
   loading?: boolean;
   /**
    * The form of the dashboard's filter bar, whose values a card's callbacks

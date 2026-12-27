@@ -3,10 +3,12 @@ import { IChartSeries } from '../types';
 import { getChartNumber } from '../utils';
 
 export interface IChartPivotSeries extends IChartSeries {
+  /** The sum of its data, null without a value */
+  value: number | null;
   /** One [x value, sum] pair per category; the sum is null without a value */
   data: [string | number, number | null][];
-  /** First row of each category, as it is in `data` */
-  rows: JSONData[];
+  /** The rows of each category, as they are in `data` */
+  rows: JSONData[][];
 }
 
 interface IChartPivotParams {
@@ -24,9 +26,15 @@ interface IPivotSums {
   series: IChartSeries;
   /** Sums by category index */
   sums: number[];
-  /** First rows by category index */
-  rows: JSONData[];
+  /** Rows by category index */
+  rows: JSONData[][];
 }
+
+const getSum = (values: (number | null | undefined)[]) =>
+  values.reduce<number | null>(
+    (sum, value) => (value == null ? sum : (sum ?? 0) + value),
+    null
+  );
 
 const isEmptyValue = (value: unknown) =>
   value === null || value === undefined || value === '';
@@ -81,20 +89,39 @@ export const getChartPivot = (params: IChartPivotParams) => {
     }
     const index = addCategory(x);
     const targets = splitBy ? [getSplitSums(flatRow[splitBy])] : pivotSums;
-    targets.forEach(({ series: { key }, sums, rows: firstRows }) => {
+    targets.forEach(({ series: { key }, sums, rows: barRows }) => {
       const value = getChartNumber(flatRow[key]);
       if (!Number.isNaN(value)) sums[index] = (sums[index] ?? 0) + value;
-      firstRows[index] ??= rows[rowIndex];
+      (barRows[index] ??= []).push(rows[rowIndex]);
     });
   });
   // With no row to draw, one empty series still draws the listed slots.
   if (splitBy && pivotSums.length === 0) getSplitSums();
 
   return pivotSums.map(
-    ({ series: item, sums, rows: firstRows }): IChartPivotSeries => ({
+    ({ series: item, sums, rows: barRows }): IChartPivotSeries => ({
       ...item,
+      value: getSum(sums),
       data: categories.map((x, index) => [x, sums[index] ?? null]),
-      rows: firstRows
+      rows: categories.map((_, index) => barRows[index] ?? [])
     })
   );
+};
+
+/** Adds up series as one, category by category */
+export const mergePivotSeries = (
+  series: IChartPivotSeries[]
+): IChartPivotSeries => {
+  const [first] = series;
+  return {
+    ...first,
+    value: getSum(series.map(({ value }) => value)),
+    data: first.data.map(([x], index) => [
+      x,
+      getSum(series.map(({ data }) => data[index][1]))
+    ]),
+    rows: first.data.map((_, index) =>
+      series.flatMap(({ rows }) => rows[index])
+    )
+  };
 };

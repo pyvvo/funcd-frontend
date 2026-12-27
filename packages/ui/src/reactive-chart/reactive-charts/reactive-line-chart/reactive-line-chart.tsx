@@ -21,6 +21,7 @@ import {
   mergeChartOptions,
   rangeAxisLabel,
   rangeMargin,
+  useChartNames,
   useChartRange,
   useChartRows
 } from '../utils';
@@ -41,7 +42,7 @@ const ReactiveLineChart: FC<IReactiveChart<LineChartCustomProps>> = (props) => {
     customProps
   } = props;
 
-  const { hidden, xKey, series, smooth, area, range } = customProps;
+  const { hidden, xKey, series, smooth, area, range, hide } = customProps;
   const theme = useMantineTheme();
   const colorScheme = useComputedColorScheme('light');
   const { rows, flatRows } = useChartRows({ data, dataKey });
@@ -50,6 +51,12 @@ const ReactiveLineChart: FC<IReactiveChart<LineChartCustomProps>> = (props) => {
   const xs = useMemo(() => getXValues(flatRows, xKey), [flatRows, xKey]);
   const { zoom, onZoom } = useChartRange({ range, filtersForm, xs, axisType });
   const withRange = Boolean(range);
+  const { getSelected, onLegendSelect } = useChartNames({
+    hide,
+    filtersForm,
+    data,
+    dataKey
+  });
 
   const option = useMemo(() => {
     // The error card replaces the chart.
@@ -62,7 +69,13 @@ const ReactiveLineChart: FC<IReactiveChart<LineChartCustomProps>> = (props) => {
         dimensions: [xKey, ...series.map(({ key }) => key)]
       },
       tooltip: { trigger: 'axis', axisPointer: { type: 'line' } },
-      legend: { show: series.length > 1, top: 0, right: 0 },
+      legend: {
+        type: 'scroll',
+        show: series.length > 1,
+        top: 0,
+        right: 0,
+        selected: getSelected(series.map(({ name }) => name))
+      },
       // ECharts keeps the axis labels inside the chart, so small margins are
       // enough; the top one leaves room for the legend.
       grid: {
@@ -119,6 +132,7 @@ const ReactiveLineChart: FC<IReactiveChart<LineChartCustomProps>> = (props) => {
     smooth,
     area,
     withRange,
+    getSelected,
     options,
     theme,
     colorScheme
@@ -127,7 +141,8 @@ const ReactiveLineChart: FC<IReactiveChart<LineChartCustomProps>> = (props) => {
   const handleClick = useCallback(
     (event: ECElementEvent) => {
       if (onChartClick) {
-        onChartClick({ chartKey, row: rows[event.dataIndex], event });
+        const row = rows[event.dataIndex];
+        onChartClick({ chartKey, row, rows: [row], event });
       }
     },
     [chartKey, onChartClick, rows]
@@ -146,6 +161,7 @@ const ReactiveLineChart: FC<IReactiveChart<LineChartCustomProps>> = (props) => {
         loading={loading}
         zoom={zoom}
         onClick={handleClick}
+        onLegendSelect={onLegendSelect}
         onZoom={onZoom}
         style={{ height: '100%' }}
       />

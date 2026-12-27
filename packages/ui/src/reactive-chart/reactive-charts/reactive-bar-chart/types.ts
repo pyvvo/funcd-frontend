@@ -20,7 +20,7 @@ export type BarChartCustomProps<TRow extends JSONData = JSONData> = {
    * and rows with the same x value and split value add up to one bar. Rows
    * without an x value are left out. With `stacked`, the series stack. The
    * legend shows when there is more than one series. `onChartClick` gets the
-   * first row of `data` with the bar's x value and split value.
+   * rows of `data` with the bar's x value and split value.
    */
   splitBy?: NestedKeyOf<TRow>;
   /**
@@ -32,9 +32,24 @@ export type BarChartCustomProps<TRow extends JSONData = JSONData> = {
    */
   xValues?: (string | number)[];
   /**
-   * A slider under the bars, or beside horizontal ones, that keeps a part of the x axis: drag its ends, or
-   * the part between them. A range set in the form moves the slider, and new
-   * rows that hold none of its x values start it again from the whole axis.
+   * A slider under the bars, or beside horizontal ones, that keeps a part of
+   * the x axis: drag its ends, or the part between them. A range set in the
+   * form moves the slider, and new rows that hold none of its x values start it
+   * again from the whole axis.
    */
   range?: IChartControl;
+  /**
+   * Keeps the names that the reader hides, with a click in the legend, in the
+   * dashboard's form: some can be hidden at first, and other charts can follow
+   * them. Without it, the chart keeps them for itself.
+   */
+  hide?: IChartControl;
+  /**
+   * With `splitBy`, draws this many series, the largest first, and adds up the
+   * rest as one, `Others`. They are the largest of all the rows: neither a
+   * hidden name nor the range that the chart follows brings in another one.
+   * Charts that share their hidden names take the same `top`, for `Others` to
+   * be the same names.
+   */
+  top?: number;
 };

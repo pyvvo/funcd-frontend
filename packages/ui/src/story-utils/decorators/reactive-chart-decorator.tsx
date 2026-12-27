@@ -17,23 +17,24 @@ type ReactiveChart = ReactElement<IReactiveChart<JSONData>>;
 interface IReactiveChartWrapper {
   chart: JSONData;
   data: JSONData;
+  defaultValues?: JSONData;
   children?: ReactiveChart;
 }
 
 const ReactiveChartWrapper: FC<IReactiveChartWrapper> = (props) => {
-  const { children, chart, data } = props;
+  const { children, chart, data, defaultValues } = props;
   const [value, setValue] = useState('');
   // A dashboard hands its form to its charts, whose controls keep their values
   // in it.
-  const form = useForm<JSONData>();
+  const form = useForm<JSONData>({ defaultValues });
   const values = useWatch({ control: form.control });
   const withControl = Object.values((chart.customProps ?? {}) as JSONData).some(
     (prop) => prop?.fieldKey
   );
 
   const handleChartClick = (params: IChartClickParams) => {
-    const { chartKey, row } = params;
-    setValue(JSON.stringify({ chartKey, row }));
+    const { chartKey, row, rows } = params;
+    setValue(JSON.stringify({ chartKey, row, rows }));
   };
 
   const modifiedChildren =
@@ -56,7 +57,7 @@ const ReactiveChartWrapper: FC<IReactiveChartWrapper> = (props) => {
     <Flex direction="column" gap="md" style={{ minWidth: '400px' }}>
       <Box h={300}>{modifiedChildren}</Box>
       <JsonInput
-        label="Clicked row"
+        label="Clicked rows"
         placeholder="Click a bar, a point or a slice"
         data-testid="chart-result"
         formatOnBlur
@@ -80,11 +81,14 @@ const ReactiveChartWrapper: FC<IReactiveChartWrapper> = (props) => {
 };
 
 export const ReactiveChartDecorator =
-  (data: JSONData) =>
+  (data: JSONData, defaultValues?: JSONData) =>
   (Story: IDecoratorParams['Story'], props: IDecoratorParams['props']) => {
     const { args } = props;
     return (
-      <ReactiveChartWrapper chart={args} data={data}>
+      <ReactiveChartWrapper
+        chart={args}
+        data={data}
+        defaultValues={defaultValues}>
         <Story />
       </ReactiveChartWrapper>
     );

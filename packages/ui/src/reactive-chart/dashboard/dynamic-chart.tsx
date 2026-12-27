@@ -4,7 +4,11 @@ import { FC, useDeferredValue, useMemo } from 'react';
 import { useWatch } from 'react-hook-form';
 import ChartBuilder from '../chart-builder';
 import { IChartClickParams, IChartFilter } from '../reactive-charts/types';
-import { ChartContainer, getKeptData } from '../reactive-charts/utils';
+import {
+  ChartContainer,
+  getKeptData,
+  getSingleValues
+} from '../reactive-charts/utils';
 import { IDynamicChartMeta } from './types';
 
 const noFilters: IChartFilter[] = [];
@@ -38,14 +42,18 @@ const DynamicChart: FC<IDynamicChart> = (props) => {
     control: filtersForm.control,
     name: followedKeys
   });
-  const keptData = useMemo(
-    () => getKeptData({ data, dataKey, filteredBy, values }),
-    [data, dataKey, filteredBy, values]
-  );
+  const kept = useMemo(() => {
+    const params = { data, dataKey, filteredBy };
+    return {
+      data: getKeptData({ ...params, values }),
+      allData: getKeptData({ ...params, values: getSingleValues(values) })
+    };
+  }, [data, dataKey, filteredBy, values]);
   // A chart that follows others is drawn right after them. New rows, such as
   // another year's, may end the range that it follows: it then goes straight
   // to its new rows, without an instant where the range keeps none.
-  const followingData = useDeferredValue(keptData);
+  const following = useDeferredValue(kept);
+  const drawn = filteredBy.length > 0 ? following : { data, allData: data };
 
   // A saved meta can be stale: check what a widget can't draw before
   // rendering it, and show an error card instead of crashing the dashboard.
@@ -71,7 +79,8 @@ const DynamicChart: FC<IDynamicChart> = (props) => {
       dataKey={dataKey}
       title={title}
       options={options}
-      data={filteredBy.length > 0 ? followingData : data}
+      data={drawn.data}
+      allData={drawn.allData}
       loading={loading}
       filtersForm={filtersForm}
       onChartClick={onChartClick}

@@ -21,10 +21,15 @@ const sliderSize = 28;
 export const rangeMargin = { right: sliderSize + 16, bottom: sliderSize + 32 };
 
 /**
- * Both ends of a range of categories always have their label on the axis. A
- * time or a value axis labels its own round values.
+ * Both ends of a range of categories always have their label on the axis, and a
+ * label that would touch theirs gives way. A time or a value axis labels its
+ * own round values.
  */
-export const rangeAxisLabel = { showMinLabel: true, showMaxLabel: true };
+export const rangeAxisLabel = {
+  showMinLabel: true,
+  showMaxLabel: true,
+  hideOverlap: true
+};
 
 /** The distinct x values of the rows, in the order a category axis collects them */
 export const getXValues = (flatRows: JSONData[], xKey: string) => [
@@ -56,22 +61,32 @@ const getLargestGap = (axis: IRangeAxis) =>
       0
     );
 
+interface IRangeSlider extends IRangeAxis {
+  horizontal?: boolean;
+  /** Draws the first series small along the slider, true by default */
+  withShadow?: boolean;
+}
+
 /** The slider of a chart's `range`: under the x axis, or beside horizontal bars */
-export const getRangeSlider = (axis: IRangeAxis, horizontal?: boolean) => ({
-  type: 'slider' as const,
-  // HMChart replaces the sliders on each update, and ECharts keeps the place
-  // of one whose id it already draws.
-  id: horizontal ? 'range-y' : 'range-x',
-  // Without the brush, dragging the part between the ends moves it whole.
-  brushSelect: false,
-  showDetail: false,
-  // The ends stand on categories, but anywhere on the other axes: this far
-  // apart, they always have an x value between them.
-  minValueSpan: axis.axisType === 'category' ? 0 : getLargestGap(axis),
-  ...(horizontal
-    ? { yAxisIndex: 0, right: 0, width: sliderSize }
-    : { xAxisIndex: 0, bottom: 0, height: sliderSize })
-});
+export const getRangeSlider = (params: IRangeSlider) => {
+  const { horizontal, withShadow = true, ...axis } = params;
+  return {
+    type: 'slider' as const,
+    // HMChart replaces the sliders on each update, and ECharts keeps the place
+    // of one whose id it already draws.
+    id: horizontal ? 'range-y' : 'range-x',
+    // Without the brush, dragging the part between the ends moves it whole.
+    brushSelect: false,
+    showDetail: false,
+    showDataShadow: withShadow,
+    // The ends stand on categories, but anywhere on the other axes: this far
+    // apart, they always have an x value between them.
+    minValueSpan: axis.axisType === 'category' ? 0 : getLargestGap(axis),
+    ...(horizontal
+      ? { yAxisIndex: 0, right: 0, width: sliderSize }
+      : { xAxisIndex: 0, bottom: 0, height: sliderSize })
+  };
+};
 
 // Where a range's ends stand. Rows may lack an end, such as a month without
 // expenses: the nearest category inside the range, compared as text or as a
