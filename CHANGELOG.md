@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.19.0](https://github.com/pyvvo/funcd-frontend/compare/v0.18.1...v0.19.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ui:** let a drive read several folders ([#84](https://github.com/pyvvo/funcd-frontend/issues/84))
+
+### Features
+
+* **ui:** let a drive read several folders ([#84](https://github.com/pyvvo/funcd-frontend/issues/84)) ([30eddf9](https://github.com/pyvvo/funcd-frontend/commit/30eddf9c10b0a347ca4e524ed8c51a1ae7c2d639))
+
 ## [0.18.1](https://github.com/pyvvo/funcd-frontend/compare/v0.18.0...v0.18.1) (2026-12-27)
 
 
