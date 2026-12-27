@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.18.0](https://github.com/pyvvo/funcd-frontend/compare/v0.17.0...v0.18.0) (2026-12-27)
+
+
+### Features
+
+* **ui:** add a slider, hidden names, largest names and views to the charts ([#78](https://github.com/pyvvo/funcd-frontend/issues/78)) ([3f53253](https://github.com/pyvvo/funcd-frontend/commit/3f532530e81487c290669aa013022c500bb2007d))
+
+
+### Bug Fixes
+
+* **ui:** draw no filter bar without a field ([#80](https://github.com/pyvvo/funcd-frontend/issues/80)) ([aed832f](https://github.com/pyvvo/funcd-frontend/commit/aed832f0e801b050f0f4abe38f3a8178da1ab4c7))
+* **ui:** keep a pie under its legend in a narrow card ([#81](https://github.com/pyvvo/funcd-frontend/issues/81)) ([c91f3f5](https://github.com/pyvvo/funcd-frontend/commit/c91f3f52a8d54f7cd127b0e10e01126fc5c9d14f))
+
 ## [0.17.0](https://github.com/pyvvo/funcd-frontend/compare/v0.16.0...v0.17.0) (2026-12-26)
 
 
