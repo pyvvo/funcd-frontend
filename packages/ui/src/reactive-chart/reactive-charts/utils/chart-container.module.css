@@ -1,14 +1,18 @@
-/* The same surface as the sidebar and the bottom bar. */
 .root {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: white;
-  border-radius: var(--mantine-card-border-radius);
-  box-shadow: -1px 1px 10px -1px rgba(0, 0, 0, 0.103);
 
-  @mixin dark {
-    background-color: var(--mantine-color-dark-7);
+  /* The same surface as the sidebar and the bottom bar. */
+  &[data-with-card] {
+    padding: var(--mantine-spacing-lg);
+    background-color: white;
+    border-radius: var(--mantine-card-border-radius);
+    box-shadow: -1px 1px 10px -1px rgba(0, 0, 0, 0.103);
+
+    @mixin dark {
+      background-color: var(--mantine-color-dark-7);
+    }
   }
 
   &[data-hidden] {
@@ -16,7 +20,13 @@
   }
 }
 
-.title {
+/* On a narrow chart, what is on the right of the title goes under it. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xs);
   margin-bottom: var(--mantine-spacing-sm);
 }
 

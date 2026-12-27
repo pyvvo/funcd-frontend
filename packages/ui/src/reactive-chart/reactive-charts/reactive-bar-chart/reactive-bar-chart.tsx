@@ -40,6 +40,7 @@ const ReactiveBarChart: FC<IReactiveChart<BarChartCustomProps>> = (props) => {
     allData = data,
     loading,
     filtersForm,
+    withCard,
     onChartClick,
     customProps
   } = props;
@@ -235,6 +236,7 @@ const ReactiveBarChart: FC<IReactiveChart<BarChartCustomProps>> = (props) => {
     <ChartContainer
       chartKey={chartKey}
       title={title}
+      withCard={withCard}
       hidden={hidden}
       loading={loading}
       isEmpty={flatRows.length === 0}

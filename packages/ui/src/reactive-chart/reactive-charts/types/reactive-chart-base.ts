@@ -103,6 +103,11 @@ export interface IReactiveChart<
    * receive, and which holds the values of the charts' own controls
    */
   filtersForm?: FormProps<JSONData>;
+  /**
+   * Draws the chart in a card, under its title, which is the default; a chart
+   * inside another card, such as one of several views, does without
+   */
+  withCard?: boolean;
   onChartClick?: (params: IChartClickParams) => void;
   customProps: CommonChartProps<TChartProps>;
 }

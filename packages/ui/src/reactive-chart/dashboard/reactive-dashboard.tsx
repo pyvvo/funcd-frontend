@@ -7,6 +7,7 @@ import LayoutGrid from '../dashboard-layout/layout-grid';
 import LayoutGridItem from '../dashboard-layout/layout-grid-item';
 import { IChartClickParams } from '../reactive-charts/types';
 import ChartGroup from './chart-group';
+import ChartViews from './chart-views';
 import DynamicChart from './dynamic-chart';
 import styles from './reactive-dashboard.module.css';
 import { IReactiveChartMeta } from './types';
@@ -47,6 +48,12 @@ const ReactiveDashboard = <
   // Without a filter bar, the charts share their controls' values all the same.
   const ownForm = useForm<TFilterValues>();
   const filtersForm = filters?.form ?? ownForm;
+  const chartProps = {
+    data,
+    loading,
+    filtersForm: filtersForm as FormProps<JSONData>,
+    onChartClick
+  };
 
   return (
     <Stack gap="xl">
@@ -72,13 +79,11 @@ const ReactiveDashboard = <
           component={<LayoutGrid rowHeight={rowHeight} />}>
           {charts.map((chart) => (
             <LayoutGridItem key={chart.chartKey} layout={chart.layout}>
-              <DynamicChart
-                chart={chart}
-                data={data}
-                loading={loading}
-                filtersForm={filtersForm as FormProps<JSONData>}
-                onChartClick={onChartClick}
-              />
+              {'views' in chart ? (
+                <ChartViews chart={chart} {...chartProps} />
+              ) : (
+                <DynamicChart chart={chart} {...chartProps} />
+              )}
             </LayoutGridItem>
           ))}
         </ChartGroup>

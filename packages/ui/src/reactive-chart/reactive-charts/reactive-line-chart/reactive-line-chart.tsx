@@ -38,6 +38,7 @@ const ReactiveLineChart: FC<IReactiveChart<LineChartCustomProps>> = (props) => {
     data,
     loading,
     filtersForm,
+    withCard,
     onChartClick,
     customProps
   } = props;
@@ -152,6 +153,7 @@ const ReactiveLineChart: FC<IReactiveChart<LineChartCustomProps>> = (props) => {
     <ChartContainer
       chartKey={chartKey}
       title={title}
+      withCard={withCard}
       hidden={hidden}
       loading={loading}
       isEmpty={flatRows.length === 0}

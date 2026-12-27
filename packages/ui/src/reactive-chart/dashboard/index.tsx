@@ -1,3 +1,8 @@
 export { default as ReactiveDashboard } from './reactive-dashboard';
 export * from './reactive-dashboard';
-export type { ChartMeta, IChartLayout, IReactiveChartMeta } from './types';
+export type {
+  ChartMeta,
+  ChartViewsMeta,
+  IChartLayout,
+  IReactiveChartMeta
+} from './types';

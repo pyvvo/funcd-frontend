@@ -1,0 +1,11 @@
+/* Each view takes the width of its name; in a narrow card the names shorten, so
+   that every view stays in reach. */
+.control {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.innerLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

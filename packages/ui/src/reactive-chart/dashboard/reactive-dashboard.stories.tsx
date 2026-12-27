@@ -371,6 +371,7 @@ type YearValues = {
   year: string | null;
   months: ChartRangeType | null;
   categories: ChartHiddenType | null;
+  view: string | null;
 };
 
 // The same spending by category, in several rows for each: a pie adds them up.
@@ -474,7 +475,7 @@ interface IYearDashboard extends ClickProps {
 const YearDashboard: FC<IYearDashboard> = (props) => {
   const { meta: chartMeta, months = null, onChartClick } = props;
   const form = useForm<YearValues>({
-    defaultValues: { year: '2026', months, categories: null }
+    defaultValues: { year: '2026', months, categories: null, view: null }
   });
   const values = useWatch({ control: form.control });
   const { year } = values;
@@ -692,5 +693,117 @@ export const WithHide: Story = {
       });
       await expectSpent(35280);
     });
+  }
+};
+
+const viewsMeta: IReactiveChartMeta<BalanceData>[] = [
+  {
+    groupKey: 'views',
+    charts: [
+      {
+        chartKey: 'income-and-spending',
+        title: 'Income and spending',
+        layout: { x: 0, y: 0, w: 12, h: 3 },
+        fieldKey: 'view',
+        views: [
+          {
+            viewKey: 'total',
+            label: 'Total',
+            type: 'bar',
+            dataKey: 'balance',
+            customProps: {
+              xKey: 'month',
+              range: { fieldKey: 'months' },
+              series: [
+                { key: 'income', name: 'Income', format: euros },
+                { key: 'spent', name: 'Spent', format: euros }
+              ]
+            }
+          },
+          {
+            viewKey: 'by-category',
+            label: 'By category',
+            title: 'Spending by category',
+            type: 'bar',
+            dataKey: 'spending',
+            customProps: {
+              xKey: 'month',
+              splitBy: 'category',
+              stacked: true,
+              range: { fieldKey: 'months' },
+              series: [{ key: 'amount', name: 'No category', format: euros }]
+            }
+          },
+          {
+            viewKey: 'share',
+            label: 'Share',
+            title: 'Share of each category',
+            type: 'pie',
+            dataKey: 'spending',
+            filteredBy: [{ fieldKey: 'months', rowKey: 'month' }],
+            customProps: {
+              nameKey: 'category',
+              valueKey: 'amount',
+              donut: true,
+              format: wholeEuros
+            }
+          }
+        ]
+      }
+    ]
+  }
+];
+
+// One chart with three views, over other rows or in another type of chart: the
+// switch on the right of the title picks one, and the form holds its key. The
+// slider keeps its months from one view to the other.
+export const WithViews: Story = {
+  render: (args) => (
+    <YearDashboard
+      {...(args as ClickProps)}
+      meta={viewsMeta}
+      months={{ from: '2026-03', to: '2026-06' }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const result = () =>
+      JSON.parse(canvas.getByTestId('year-result').textContent ?? '{}');
+    const chart = () =>
+      getChartInstance(canvas.getByTestId('income-and-spending')).getOption();
+    const getView = (name: string) => canvas.getByRole('radio', { name });
+    const slider = [{ startValue: 2, endValue: 5 }];
+
+    await waitFor(async () => {
+      await expect(getView('Total')).toBeChecked();
+      await expect(canvas.getByText('Income and spending')).toBeVisible();
+      await expect(chart()).toMatchObject({
+        series: [{ name: 'Income' }, { name: 'Spent' }],
+        dataZoom: slider
+      });
+    });
+    const control = canvas.getByTestId('view');
+    await userEvent.click(getView('Share'));
+    await waitFor(async () => {
+      await expect(result().view).toBe('share');
+      const text = new Intl.NumberFormat(undefined, wholeEuros).format(16170);
+      await expect(chart()).toMatchObject({ title: [{ text }] });
+    });
+    await userEvent.click(getView('By category'));
+    await waitFor(async () => {
+      await expect(result().view).toBe('by-category');
+      await expect(canvas.getByText('Spending by category')).toBeVisible();
+      await expect(chart()).toMatchObject({
+        series: [
+          { name: 'Housing' },
+          { name: 'Groceries' },
+          { name: 'Transport' },
+          { name: 'Health' }
+        ],
+        dataZoom: slider
+      });
+    });
+    // The switch is the same one from view to view, so it keeps the focus.
+    await expect(canvas.getByTestId('view')).toBe(control);
   }
 };

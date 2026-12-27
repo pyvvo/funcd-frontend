@@ -13,17 +13,18 @@ import { IDynamicChartMeta } from './types';
 
 const noFilters: IChartFilter[] = [];
 
-interface IDynamicChart {
+export interface IDynamicChart {
   chart: IDynamicChartMeta;
   data: JSONData;
   loading?: boolean;
   /** The dashboard's form: its filter bar's values and its charts' controls' */
   filtersForm: FormProps<JSONData>;
+  withCard?: boolean;
   onChartClick?: (params: IChartClickParams) => void;
 }
 
 const DynamicChart: FC<IDynamicChart> = (props) => {
-  const { chart, data, loading, filtersForm, onChartClick } = props;
+  const { chart, data, loading, filtersForm, withCard, onChartClick } = props;
   const {
     chartKey,
     dataKey,
@@ -70,7 +71,14 @@ const DynamicChart: FC<IDynamicChart> = (props) => {
   }
 
   if (!RenderChart || error) {
-    return <ChartContainer chartKey={chartKey} title={title} error={error} />;
+    return (
+      <ChartContainer
+        chartKey={chartKey}
+        title={title}
+        withCard={withCard}
+        error={error}
+      />
+    );
   }
 
   return (
@@ -83,6 +91,7 @@ const DynamicChart: FC<IDynamicChart> = (props) => {
       allData={drawn.allData}
       loading={loading}
       filtersForm={filtersForm}
+      withCard={withCard}
       onChartClick={onChartClick}
       customProps={customProps}
     />
