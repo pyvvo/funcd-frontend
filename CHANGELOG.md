@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.1](https://github.com/pyvvo/funcd-frontend/compare/v0.18.0...v0.18.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **ui:** show a whole period field on a phone ([#82](https://github.com/pyvvo/funcd-frontend/issues/82)) ([7a10663](https://github.com/pyvvo/funcd-frontend/commit/7a106633d4453e319f0975305131e015d3450a47))
+
 ## [0.18.0](https://github.com/pyvvo/funcd-frontend/compare/v0.17.0...v0.18.0) (2026-12-27)
 
 
