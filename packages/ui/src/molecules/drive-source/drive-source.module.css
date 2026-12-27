@@ -3,3 +3,21 @@
   flex-wrap: wrap;
   row-gap: 4px;
 }
+
+.icon {
+  flex: none;
+}
+
+/* A path has no space where a line could end. */
+.folder {
+  overflow-wrap: anywhere;
+}
+
+/* Under the names of the folders, whose rows start with a box to tick. */
+.file {
+  padding: 6px var(--mantine-spacing-sm) 6px 44px;
+
+  &[data-left] {
+    opacity: 0.5;
+  }
+}
