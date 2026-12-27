@@ -1,5 +1,5 @@
 import { PyColorsType } from '@/mantine.theme';
-import { MantineColor, MantineTheme } from '@mantine/core';
+import { alpha, MantineColor, MantineTheme } from '@mantine/core';
 
 // Series colors, in a fixed order, with a shade per color scheme. This order
 // and these shades pass the dataviz palette checks (lightness band, chroma,
@@ -28,6 +28,11 @@ const compactNumber = new Intl.NumberFormat(undefined, {
   notation: 'compact',
   maximumFractionDigits: 1
 });
+
+// ECharts' own handle for a slider, between two points that draw nothing: they
+// make the handle as wide to grab as the slider is high, for a finger.
+const sliderHandle =
+  'path://M-29.35,2M-9.35,34.56V42m0-40V9.5m-2,0h4a2,2,0,0,1,2,2v21a2,2,0,0,1-2,2h-4a2,2,0,0,1-2-2v-21A2,2,0,0,1-11.35,9.5ZM10.65,42';
 
 const getShade = (theme: MantineTheme, colorScheme: 'light' | 'dark') =>
   typeof theme.primaryShade === 'number'
@@ -61,6 +66,10 @@ export const getChartTheme = (
   const mutedColor = isDark ? theme.colors.dark[2] : theme.colors.gray[6];
   const axisColor = isDark ? theme.colors.dark[4] : theme.colors.gray[3];
   const splitColor = isDark ? theme.colors.dark[5] : theme.colors.gray[2];
+  const accentColor = getPaletteColor(theme, 'primary', colorScheme);
+  const shadeColor = isDark
+    ? 'rgba(255, 255, 255, 0.04)'
+    : 'rgba(0, 0, 0, 0.03)';
   // A category axis keeps a hairline baseline and a value axis only its
   // gridlines; neither draws ticks.
   const categoryAxis = {
@@ -95,10 +104,30 @@ export const getChartTheme = (
         'border-radius: 12px; box-shadow: -1px 1px 10px -1px rgba(0, 0, 0, 0.103);',
       axisPointer: {
         lineStyle: { color: axisColor, type: 'solid' },
-        shadowStyle: {
-          color: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.03)'
-        }
+        shadowStyle: { color: shadeColor }
       }
+    },
+    // The first series drawn small along the slider: in the accent color
+    // between its ends, muted outside.
+    dataZoom: {
+      backgroundColor: shadeColor,
+      borderColor: 'transparent',
+      borderRadius: 4,
+      fillerColor: alpha(accentColor, 0.12),
+      dataBackground: {
+        lineStyle: { opacity: 0 },
+        areaStyle: { color: mutedColor, opacity: 0.3 }
+      },
+      selectedDataBackground: {
+        lineStyle: { opacity: 0 },
+        areaStyle: { color: accentColor, opacity: 0.45 }
+      },
+      handleIcon: sliderHandle,
+      handleStyle: { color: accentColor, borderColor: accentColor },
+      emphasis: {
+        handleStyle: { color: accentColor, borderColor: accentColor }
+      },
+      textStyle: { color: mutedColor }
     },
     categoryAxis,
     valueAxis,

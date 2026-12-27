@@ -4,18 +4,28 @@ import {
   PeriodValueType,
   resolvePeriod
 } from '@/reactive-form';
-import { ReactiveDashboardDecorator } from '@/story-utils';
+import {
+  getChartInstance,
+  getChartRef,
+  ReactiveDashboardDecorator
+} from '@/story-utils';
 import { chartData } from '@/story-utils/payload/chart.payload';
 import { Text } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react';
 import dayjs from 'dayjs';
+import { ECElementEvent } from 'echarts/core';
+import { FC, useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { ChartRangeType, ICardContext } from '../reactive-charts';
 import RD, { IReactiveDashboard } from './reactive-dashboard';
 import { IReactiveChartMeta } from './types';
 
 type Data = typeof chartData;
 type Story = StoryObj<Omit<IReactiveDashboard<Data>, 'data' | 'onChartClick'>>;
+
+// What the decorator adds to a story's args: it shows the clicked row
+type ClickProps = Pick<IReactiveDashboard<Data>, 'onChartClick'>;
 
 const meta: Meta<typeof RD> = {
   title: 'Reactive Dashboard/ReactiveDashboard',
@@ -282,7 +292,8 @@ const filteredMeta: IReactiveChartMeta<FilteredData>[] = [
 ];
 
 // The caller owns the filters' form, and passes the rows that its values keep.
-const FilteredDashboard = () => {
+const FilteredDashboard: FC<ClickProps> = (props) => {
+  const { onChartClick } = props;
   const form = useForm<FilterValues>({
     defaultValues: { period: { preset: '3M' }, env: null }
   });
@@ -308,6 +319,7 @@ const FilteredDashboard = () => {
         meta={filteredMeta}
         data={{ runs: kept, byEnv }}
         filters={{ meta: filterMeta, form }}
+        onChartClick={onChartClick}
       />
       <Text size="sm" c="dimmed" data-testid="filter-result">
         {JSON.stringify({
@@ -322,7 +334,7 @@ const FilteredDashboard = () => {
 // A bar of filters above the charts: every chart follows the period and the
 // environment that the bar holds, and the cards' hints read the bar's values.
 export const WithFilters: Story = {
-  render: () => <FilteredDashboard />,
+  render: (args) => <FilteredDashboard {...(args as ClickProps)} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const result = () =>
@@ -347,6 +359,204 @@ export const WithFilters: Story = {
         'Last 7 days'
       );
       await expect(canvas.getByTestId('runs-days')).toHaveTextContent('7');
+    });
+  }
+};
+
+type RangeValues = { year: string | null; months: ChartRangeType | null };
+
+// The same spending by category, in several rows for each: a pie adds them up.
+const shares = { Housing: 0.4, Groceries: 0.3, Transport: 0.2, Health: 0.1 };
+const monthlySpending = chartData.monthlyBalance.flatMap(({ month, spent }) =>
+  Object.entries(shares).map(([category, share]) => ({
+    month,
+    category,
+    amount: Math.round(spent * share)
+  }))
+);
+
+type BalanceData = {
+  balance: typeof chartData.monthlyBalance;
+  spending: typeof monthlySpending;
+};
+
+const yearMeta: IReactiveFieldMeta<RangeValues>[] = [
+  {
+    fields: [
+      {
+        type: 'select',
+        fieldKey: 'year',
+        label: 'Year',
+        customProps: { data: ['2026', '2025'] }
+      }
+    ]
+  }
+];
+
+const euros = { style: 'currency', currency: 'EUR' } as const;
+const getSpent = ({ rows }: ICardContext<BalanceData['balance'][number]>) =>
+  rows.reduce((sum, row) => sum + row.spent, 0);
+
+const rangeMeta: IReactiveChartMeta<BalanceData>[] = [
+  {
+    groupKey: 'balance',
+    charts: [
+      {
+        chartKey: 'spent-in-year',
+        type: 'card',
+        dataKey: 'balance',
+        title: 'Spent in the year',
+        layout: { x: 0, y: 0, w: 6, h: 1 },
+        customProps: { value: getSpent, format: euros }
+      },
+      {
+        chartKey: 'spent-in-range',
+        type: 'card',
+        dataKey: 'balance',
+        title: 'Spent in these months',
+        layout: { x: 6, y: 0, w: 6, h: 1 },
+        filteredBy: [{ fieldKey: 'months', rowKey: 'month' }],
+        customProps: { value: getSpent, format: euros }
+      },
+      {
+        chartKey: 'income-and-spending',
+        type: 'bar',
+        dataKey: 'balance',
+        title: 'Income and spending',
+        layout: { x: 0, y: 1, w: 8, h: 3 },
+        customProps: {
+          xKey: 'month',
+          range: { fieldKey: 'months' },
+          series: [
+            { key: 'income', name: 'Income', format: euros },
+            { key: 'spent', name: 'Spent', format: euros }
+          ]
+        }
+      },
+      {
+        chartKey: 'categories-in-range',
+        type: 'pie',
+        dataKey: 'spending',
+        title: 'By category',
+        layout: { x: 8, y: 1, w: 4, h: 3 },
+        filteredBy: [{ fieldKey: 'months', rowKey: 'month' }],
+        customProps: {
+          nameKey: 'category',
+          valueKey: 'amount',
+          donut: true,
+          format: { ...euros, maximumFractionDigits: 0 }
+        }
+      }
+    ]
+  }
+];
+
+const RangeDashboard: FC<ClickProps> = (props) => {
+  const { onChartClick } = props;
+  const form = useForm<RangeValues>({
+    defaultValues: { year: '2026', months: { from: '2026-03', to: '2026-06' } }
+  });
+  const [year, months] = useWatch({
+    control: form.control,
+    name: ['year', 'months']
+  });
+  const data = useMemo(() => {
+    const isInYear = ({ month }: { month: string }) =>
+      !year || month.startsWith(year);
+    return {
+      balance: chartData.monthlyBalance.filter(isInYear),
+      spending: monthlySpending.filter(isInYear)
+    };
+  }, [year]);
+
+  return (
+    <>
+      <RD
+        meta={rangeMeta}
+        data={data}
+        filters={{ meta: yearMeta, form }}
+        onChartClick={onChartClick}
+      />
+      <Text size="sm" c="dimmed" data-testid="range-result">
+        {JSON.stringify(months)}
+      </Text>
+    </>
+  );
+};
+
+// A chart's own slider beside the page's filter: the same form holds the year
+// and the months. The slider starts on the form's months, and another year,
+// which has none of them, starts it again from the whole axis. The second card
+// and the pie follow the slider, as their `filteredBy` says; the first card
+// doesn't.
+export const WithRange: Story = {
+  render: (args) => <RangeDashboard {...(args as ClickProps)} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const { chartRef, resultRef } = getChartRef(
+      canvasElement,
+      'income-and-spending'
+    );
+    const result = () =>
+      JSON.parse(canvas.getByTestId('range-result').textContent ?? '');
+    // Where the slider stands, in positions of months
+    const slider = () => getChartInstance(chartRef).getOption().dataZoom;
+    const expectSpent = async (inYear: number, inRange: number) => {
+      const inEuros = new Intl.NumberFormat(undefined, euros);
+      await expect(canvas.getByTestId('spent-in-year')).toHaveTextContent(
+        inEuros.format(inYear)
+      );
+      await expect(canvas.getByTestId('spent-in-range')).toHaveTextContent(
+        inEuros.format(inRange)
+      );
+    };
+    const categories = () => {
+      const pieRef = canvas.getByTestId('categories-in-range');
+      return getChartInstance(pieRef).getOption().dataset;
+    };
+
+    await waitFor(async () => {
+      await expect(slider()).toMatchObject([{ startValue: 2, endValue: 5 }]);
+      await expectSpent(51367, 16170);
+    });
+    getChartInstance(chartRef).dispatchAction({
+      type: 'dataZoom',
+      startValue: 0,
+      endValue: 1
+    });
+    await waitFor(() => expectSpent(51367, 9077));
+    // January's 4,747 and February's 4,330, by category
+    await waitFor(async () => {
+      await expect(categories()).toMatchObject([
+        {
+          source: [
+            { category: 'Housing', amount: 3631 },
+            { category: 'Groceries', amount: 2723 },
+            { category: 'Transport', amount: 1815 },
+            { category: 'Health', amount: 908 }
+          ]
+        }
+      ]);
+    });
+    await userEvent.click(canvas.getByTestId('year'));
+    // Mantine renders the options in a portal, outside the canvas.
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole('option', { name: '2025' }));
+    await waitFor(async () => {
+      await expect(result()).toBeNull();
+      await expect(slider()).toMatchObject([{ startValue: 0, endValue: 11 }]);
+      await expectSpent(50400, 50400);
+    });
+    // A click on February's bar gives its row.
+    getChartInstance(chartRef).trigger('click', {
+      seriesIndex: 0,
+      dataIndex: 1
+    } as ECElementEvent);
+    await waitFor(async () => {
+      await expect(JSON.parse(resultRef.value)).toEqual({
+        chartKey: 'income-and-spending',
+        row: { month: '2025-02', income: 4460, spent: 4750 }
+      });
     });
   }
 };

@@ -4,6 +4,7 @@ import { ReactElement, ReactNode } from 'react';
 import {
   ChartType,
   CommonChartProps,
+  IChartFilter,
   IConditionalChartProp
 } from '../reactive-charts/types';
 
@@ -47,7 +48,13 @@ type ReactiveChartMeta<
   TDataKey extends string,
   TChartType extends ChartType
 > = IConditionalChartProp<RowOf<TChartData, TDataKey>>[TChartType] &
-  IPartialReactiveChart<TChartType, TDataKey>;
+  IPartialReactiveChart<TChartType, TDataKey> & {
+    /**
+     * Values of the form that the chart follows, such as another chart's
+     * `range`: it draws the rows that they all keep
+     */
+    filteredBy?: IChartFilter<RowOf<TChartData, TDataKey>>[];
+  };
 
 /** One chart; its custom props are typed from the rows at its `dataKey` */
 export type ChartMeta<
@@ -69,6 +76,7 @@ export interface IDynamicChartMeta extends IPartialReactiveChart<
   string
 > {
   customProps: CommonChartProps<JSONData>;
+  filteredBy?: IChartFilter[];
 }
 
 export interface IReactiveChartMeta<TChartData extends JSONData> {

@@ -4,6 +4,7 @@ import {
   getSeriesColors,
   getSurfaceColor
 } from '@/molecules/hm-chart/hm-chart.util';
+import { JSONData } from '@/types';
 import { useComputedColorScheme, useMantineTheme } from '@mantine/core';
 import { PieChart } from 'echarts/charts';
 import * as echarts from 'echarts/core';
@@ -12,6 +13,7 @@ import { FC, useCallback, useMemo } from 'react';
 import { IReactiveChart } from '../types';
 import {
   ChartContainer,
+  getChartNumber,
   getFormatError,
   getValueFormatter,
   mergeChartOptions,
@@ -20,6 +22,14 @@ import {
 import { PieChartCustomProps } from './types';
 
 echarts.use([PieChart]);
+
+interface ISlice {
+  name: unknown;
+  /** The sum of its rows' values, null when none of them has one */
+  value: number | null;
+  /** Its first row, as it is in `data` */
+  row: JSONData;
+}
 
 const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
   const {
@@ -38,6 +48,18 @@ const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
   const colorScheme = useComputedColorScheme('light');
   const { rows, flatRows } = useChartRows({ data, dataKey });
   const error = getFormatError([format]);
+  // One slice per name, in the order in which the names first appear
+  const slices = useMemo(() => {
+    const byName = new Map<unknown, ISlice>();
+    flatRows.forEach((flatRow, index) => {
+      const name = flatRow[nameKey];
+      const value = getChartNumber(flatRow[valueKey]);
+      const slice = byName.get(name) ?? { name, value: null, row: rows[index] };
+      if (!Number.isNaN(value)) slice.value = (slice.value ?? 0) + value;
+      byName.set(name, slice);
+    });
+    return [...byName.values()];
+  }, [rows, flatRows, nameKey, valueKey]);
 
   const option = useMemo(() => {
     // The error card replaces the chart.
@@ -45,12 +67,15 @@ const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
     const seriesColors = getSeriesColors(theme, colorScheme);
     // Without a format, the same as the total's toLocaleString().
     const formatValue = getValueFormatter(format);
-    const total = flatRows.reduce(
-      (sum, row) => sum + (Number(row[valueKey]) || 0),
-      0
-    );
+    const total = slices.reduce((sum, { value }) => sum + (value ?? 0), 0);
     const chartOption: ECOption = {
-      dataset: { source: flatRows, dimensions: [nameKey, valueKey] },
+      dataset: {
+        source: slices.map(({ name, value }) => ({
+          [nameKey]: name,
+          [valueKey]: value
+        })),
+        dimensions: [nameKey, valueKey]
+      },
       tooltip: { trigger: 'item' },
       legend: { top: 0, right: 0, icon: 'circle', itemWidth: 8, itemHeight: 8 },
       // A donut shows its total in the middle.
@@ -102,7 +127,7 @@ const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
     return mergeChartOptions(chartOption, options);
   }, [
     error,
-    flatRows,
+    slices,
     nameKey,
     valueKey,
     donut,
@@ -116,10 +141,10 @@ const ReactivePieChart: FC<IReactiveChart<PieChartCustomProps>> = (props) => {
   const handleClick = useCallback(
     (event: ECElementEvent) => {
       if (onChartClick) {
-        onChartClick({ chartKey, row: rows[event.dataIndex], event });
+        onChartClick({ chartKey, row: slices[event.dataIndex].row, event });
       }
     },
-    [chartKey, onChartClick, rows]
+    [chartKey, onChartClick, slices]
   );
 
   return (

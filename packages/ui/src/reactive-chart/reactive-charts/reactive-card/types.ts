@@ -6,7 +6,7 @@ import { ReactNode } from 'react';
 export interface ICardContext<TRow extends JSONData = JSONData> {
   /** The rows at the card's `dataKey` */
   rows: TRow[];
-  /** The dashboard's whole `data` */
+  /** The dashboard's whole `data`, with the card's rows as `rows` has them */
   data: JSONData;
   /**
    * The values of the dashboard's filter bar as the user sets them, before the

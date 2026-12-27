@@ -1,4 +1,8 @@
-import { getChartRef, ReactiveChartDecorator } from '@/story-utils';
+import {
+  getChartInstance,
+  getChartRef,
+  ReactiveChartDecorator
+} from '@/story-utils';
 import { chartData } from '@/story-utils/payload/chart.payload';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect } from 'storybook/test';
@@ -116,6 +120,64 @@ export const SplitBy: Story = {
         {
           key: 'amount',
           name: 'Other',
+          format: { style: 'currency', currency: 'EUR' }
+        }
+      ]
+    }
+  }
+};
+
+// A slider under the bars keeps some of the months: drag its ends, or the part
+// between them. The range is in the form, as a field's value is.
+export const Range: Story = {
+  play: async ({ canvasElement, args: { chartKey } }) => {
+    const { chartRef } = getChartRef(canvasElement, chartKey);
+    const values = () =>
+      JSON.parse(
+        within(canvasElement).getByTestId<HTMLTextAreaElement>('chart-values')
+          .value
+      );
+
+    await waitFor(async () => {
+      await expect(chartRef.querySelector('canvas')).not.toBeNull();
+    });
+    // From the 15th month to the 18th, as a reader drags the slider
+    getChartInstance(chartRef).dispatchAction({
+      type: 'dataZoom',
+      startValue: 14,
+      endValue: 17
+    });
+    await waitFor(async () => {
+      await expect(values()).toEqual({
+        period: { from: '2026-03', to: '2026-06' }
+      });
+    });
+    // The whole axis is no range.
+    getChartInstance(chartRef).dispatchAction({
+      type: 'dataZoom',
+      startValue: 0,
+      endValue: 23
+    });
+    await waitFor(async () => {
+      await expect(values()).toEqual({ period: null });
+    });
+  },
+  args: {
+    chartKey: 'income-and-spending',
+    dataKey: 'monthlyBalance',
+    title: 'Income and spending',
+    customProps: {
+      xKey: 'month',
+      range: { fieldKey: 'period' },
+      series: [
+        {
+          key: 'income',
+          name: 'Income',
+          format: { style: 'currency', currency: 'EUR' }
+        },
+        {
+          key: 'spent',
+          name: 'Spent',
           format: { style: 'currency', currency: 'EUR' }
         }
       ]

@@ -30,6 +30,37 @@ export interface IChartSeries<TRow extends JSONData = JSONData> {
   format?: Intl.NumberFormatOptions;
 }
 
+/**
+ * A part of a chart that the reader changes, such as the range of its x axis.
+ * Its value is in the dashboard's form, under `fieldKey`, as a field's value
+ * is; a chart without a form keeps it for itself.
+ */
+export interface IChartControl {
+  /** Key of the control's value in the form */
+  fieldKey: string;
+}
+
+/**
+ * The value of a `range` control: the x values at the two ends, both
+ * included. The form holds null, or nothing, while the range is the whole
+ * axis.
+ */
+export type ChartRangeType = { from: string | number; to: string | number };
+
+/**
+ * A value of the dashboard's form that a chart follows: the chart draws the
+ * rows that the value keeps. A range, such as another chart's `range`, keeps
+ * the rows between its two ends, compared as text or as numbers, which suits
+ * dates, `YYYY-MM` months and numbers. A single value, such as a select's,
+ * keeps the rows that hold it, and an empty one keeps them all.
+ */
+export interface IChartFilter<TRow extends JSONData = JSONData> {
+  /** Key of the value in the form */
+  fieldKey: string;
+  /** Row key that the value is compared with */
+  rowKey: NestedKeyOf<TRow>;
+}
+
 export type CommonChartProps<TChartProps extends JSONData> = {
   hidden?: boolean;
 } & TChartProps;
@@ -50,7 +81,7 @@ export interface IReactiveChart<
   loading?: boolean;
   /**
    * The form of the dashboard's filter bar, whose values a card's callbacks
-   * receive
+   * receive, and which holds the values of the charts' own controls
    */
   filtersForm?: FormProps<JSONData>;
   onChartClick?: (params: IChartClickParams) => void;

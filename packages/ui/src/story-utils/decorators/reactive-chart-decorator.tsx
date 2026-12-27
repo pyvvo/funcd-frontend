@@ -9,6 +9,7 @@ import {
   ReactElement,
   useState
 } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { IDecoratorParams } from './common';
 
 type ReactiveChart = ReactElement<IReactiveChart<JSONData>>;
@@ -22,6 +23,13 @@ interface IReactiveChartWrapper {
 const ReactiveChartWrapper: FC<IReactiveChartWrapper> = (props) => {
   const { children, chart, data } = props;
   const [value, setValue] = useState('');
+  // A dashboard hands its form to its charts, whose controls keep their values
+  // in it.
+  const form = useForm<JSONData>();
+  const values = useWatch({ control: form.control });
+  const withControl = Object.values((chart.customProps ?? {}) as JSONData).some(
+    (prop) => prop?.fieldKey
+  );
 
   const handleChartClick = (params: IChartClickParams) => {
     const { chartKey, row } = params;
@@ -36,6 +44,7 @@ const ReactiveChartWrapper: FC<IReactiveChartWrapper> = (props) => {
           args: {
             ...chart,
             data,
+            filtersForm: form,
             onChartClick: handleChartClick
           }
         });
@@ -56,6 +65,16 @@ const ReactiveChartWrapper: FC<IReactiveChartWrapper> = (props) => {
         value={value}
         onChange={() => {}}
       />
+      {withControl && (
+        <JsonInput
+          label="Form values"
+          data-testid="chart-values"
+          autosize
+          minRows={4}
+          value={JSON.stringify(values, null, 2)}
+          onChange={() => {}}
+        />
+      )}
     </Flex>
   );
 };

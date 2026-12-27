@@ -46,6 +46,34 @@ const monthlyExpenses = [
   { month: 'Dec', category: 'Groceries', amount: 512.45 }
 ];
 
+// Two years of months, for a chart whose slider keeps some of them
+const monthlyBalance = [
+  { month: '2025-01', income: 4720, spent: 3890 },
+  { month: '2025-02', income: 4460, spent: 4750 },
+  { month: '2025-03', income: 4590, spent: 4330 },
+  { month: '2025-04', income: 4330, spent: 3810 },
+  { month: '2025-05', income: 4850, spent: 4600 },
+  { month: '2025-06', income: 4590, spent: 4150 },
+  { month: '2025-07', income: 4330, spent: 4050 },
+  { month: '2025-08', income: 4720, spent: 5110 },
+  { month: '2025-09', income: 4460, spent: 4100 },
+  { month: '2025-10', income: 4980, spent: 3490 },
+  { month: '2025-11', income: 4590, spent: 4220 },
+  { month: '2025-12', income: 5630, spent: 3900 },
+  { month: '2026-01', income: 4330, spent: 4747 },
+  { month: '2026-02', income: 4850, spent: 4330 },
+  { month: '2026-03', income: 4590, spent: 3820 },
+  { month: '2026-04', income: 4330, spent: 4600 },
+  { month: '2026-05', income: 4980, spent: 4150 },
+  { month: '2026-06', income: 4720, spent: 3600 },
+  { month: '2026-07', income: 4460, spent: 5110 },
+  { month: '2026-08', income: 4200, spent: 4660 },
+  { month: '2026-09', income: 4850, spent: 3490 },
+  { month: '2026-10', income: 4590, spent: 4220 },
+  { month: '2026-11', income: 4330, spent: 3890 },
+  { month: '2026-12', income: 6280, spent: 4750 }
+];
+
 export const chartData = {
   dailyRuns,
   statusCounts: [
@@ -63,6 +91,7 @@ export const chartData = {
     { day: 'Sat', revenue: 2650.9 },
     { day: 'Sun', revenue: 1730 }
   ],
+  monthlyBalance,
   monthlyExpenses,
   // The year's totals of `monthlyExpenses`.
   expensesByCategory: [

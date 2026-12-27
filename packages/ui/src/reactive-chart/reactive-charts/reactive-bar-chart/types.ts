@@ -1,5 +1,5 @@
 import { JSONData, NestedKeyOf } from '@/types';
-import { IChartSeries } from '../types/reactive-chart-base';
+import { IChartControl, IChartSeries } from '../types/reactive-chart-base';
 
 export type BarChartCustomProps<TRow extends JSONData = JSONData> = {
   /** Row key of the categories */
@@ -31,4 +31,10 @@ export type BarChartCustomProps<TRow extends JSONData = JSONData> = {
    * bar.
    */
   xValues?: (string | number)[];
+  /**
+   * A slider under the bars, or beside horizontal ones, that keeps a part of the x axis: drag its ends, or
+   * the part between them. A range set in the form moves the slider, and new
+   * rows that hold none of its x values start it again from the whole axis.
+   */
+  range?: IChartControl;
 };

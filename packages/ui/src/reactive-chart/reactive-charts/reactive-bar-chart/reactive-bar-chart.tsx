@@ -13,10 +13,15 @@ import {
   ChartContainer,
   getChartAxisType,
   getFormatError,
+  getRangeSlider,
   getSeriesIds,
   getValueAxisLabel,
   getValueFormatter,
+  getXValues,
   mergeChartOptions,
+  rangeAxisLabel,
+  rangeMargin,
+  useChartRange,
   useChartRows
 } from '../utils';
 import { getChartPivot } from './reactive-bar-chart.util';
@@ -32,11 +37,12 @@ const ReactiveBarChart: FC<IReactiveChart<BarChartCustomProps>> = (props) => {
     options,
     data,
     loading,
+    filtersForm,
     onChartClick,
     customProps
   } = props;
 
-  const { hidden, xKey, series, stacked, horizontal, splitBy, xValues } =
+  const { hidden, xKey, series, stacked, horizontal, splitBy, xValues, range } =
     customProps;
   const theme = useMantineTheme();
   const colorScheme = useComputedColorScheme('light');
@@ -53,15 +59,23 @@ const ReactiveBarChart: FC<IReactiveChart<BarChartCustomProps>> = (props) => {
         : undefined,
     [error, rows, flatRows, xKey, series, splitBy, xValues]
   );
+  const keyType = getChartAxisType(flatRows, xKey);
+  // Bars sit on categories, even when the keys are numbers, and listed x
+  // values stay categories even when they are dates.
+  const axisType = keyType === 'value' || xValues ? 'category' : keyType;
+  const xs = useMemo(
+    () => pivot?.[0].data.map(([x]) => x) ?? getXValues(flatRows, xKey),
+    [pivot, flatRows, xKey]
+  );
+  const { zoom, onZoom } = useChartRange({ range, filtersForm, xs, axisType });
+  const withRange = Boolean(range);
 
   const option = useMemo(() => {
     // The error card replaces the chart.
     if (error) return {};
-    const axisType = getChartAxisType(flatRows, xKey);
-    // Bars sit on categories, even when the keys are numbers, and listed x
-    // values stay categories even when they are dates.
     const categoryAxis = {
-      type: axisType === 'value' || xValues ? ('category' as const) : axisType
+      type: axisType,
+      ...(withRange && axisType === 'category' && { axisLabel: rangeAxisLabel })
     };
     const valueFormat = series[0]?.format;
     const valueAxis = {
@@ -102,10 +116,13 @@ const ReactiveBarChart: FC<IReactiveChart<BarChartCustomProps>> = (props) => {
       // enough; the top one leaves room for the legend.
       grid: {
         top: barSeries.length > 1 ? 36 : 16,
-        right: 16,
-        bottom: 16,
+        right: withRange && horizontal ? rangeMargin.right : 16,
+        bottom: withRange && !horizontal ? rangeMargin.bottom : 16,
         left: 16
       },
+      ...(withRange && {
+        dataZoom: [getRangeSlider({ xs, axisType }, horizontal)]
+      }),
       xAxis: horizontal ? valueAxis : categoryAxis,
       yAxis: horizontal ? categoryAxis : valueAxis,
       series: barSeries.map(
@@ -143,11 +160,13 @@ const ReactiveBarChart: FC<IReactiveChart<BarChartCustomProps>> = (props) => {
     pivot,
     flatRows,
     xKey,
-    xValues,
+    axisType,
+    xs,
     series,
     splitBy,
     stacked,
     horizontal,
+    withRange,
     options,
     theme,
     colorScheme
@@ -177,7 +196,9 @@ const ReactiveBarChart: FC<IReactiveChart<BarChartCustomProps>> = (props) => {
       <HMChart
         option={option}
         loading={loading}
+        zoom={zoom}
         onClick={handleClick}
+        onZoom={onZoom}
         style={{ height: '100%' }}
       />
     </ChartContainer>

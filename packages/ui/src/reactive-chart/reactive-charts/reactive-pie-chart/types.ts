@@ -2,7 +2,10 @@ import { PyColorsType } from '@/mantine.theme';
 import { JSONData, NestedKeyOf } from '@/types';
 
 export type PieChartCustomProps<TRow extends JSONData = JSONData> = {
-  /** Row key of the slice names */
+  /**
+   * Row key of the slice names. Rows with the same name add up to one slice,
+   * and `onChartClick` gets the first of them.
+   */
   nameKey: NestedKeyOf<TRow>;
   /** Row key of the slice values */
   valueKey: NestedKeyOf<TRow>;

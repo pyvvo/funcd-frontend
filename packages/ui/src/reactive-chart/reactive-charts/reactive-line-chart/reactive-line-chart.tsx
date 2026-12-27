@@ -13,10 +13,15 @@ import {
   ChartContainer,
   getChartAxisType,
   getFormatError,
+  getRangeSlider,
   getSeriesIds,
   getValueAxisLabel,
   getValueFormatter,
+  getXValues,
   mergeChartOptions,
+  rangeAxisLabel,
+  rangeMargin,
+  useChartRange,
   useChartRows
 } from '../utils';
 import { LineChartCustomProps } from './types';
@@ -31,15 +36,20 @@ const ReactiveLineChart: FC<IReactiveChart<LineChartCustomProps>> = (props) => {
     options,
     data,
     loading,
+    filtersForm,
     onChartClick,
     customProps
   } = props;
 
-  const { hidden, xKey, series, smooth, area } = customProps;
+  const { hidden, xKey, series, smooth, area, range } = customProps;
   const theme = useMantineTheme();
   const colorScheme = useComputedColorScheme('light');
   const { rows, flatRows } = useChartRows({ data, dataKey });
   const error = getFormatError(series.map(({ format }) => format));
+  const axisType = getChartAxisType(flatRows, xKey);
+  const xs = useMemo(() => getXValues(flatRows, xKey), [flatRows, xKey]);
+  const { zoom, onZoom } = useChartRange({ range, filtersForm, xs, axisType });
+  const withRange = Boolean(range);
 
   const option = useMemo(() => {
     // The error card replaces the chart.
@@ -58,10 +68,15 @@ const ReactiveLineChart: FC<IReactiveChart<LineChartCustomProps>> = (props) => {
       grid: {
         top: series.length > 1 ? 36 : 16,
         right: 16,
-        bottom: 16,
+        bottom: withRange ? rangeMargin.bottom : 16,
         left: 16
       },
-      xAxis: { type: getChartAxisType(flatRows, xKey) },
+      ...(withRange && { dataZoom: [getRangeSlider({ xs, axisType })] }),
+      xAxis: {
+        type: axisType,
+        ...(withRange &&
+          axisType === 'category' && { axisLabel: rangeAxisLabel })
+      },
       yAxis: {
         type: 'value',
         ...(valueFormat && { axisLabel: getValueAxisLabel(valueFormat) })
@@ -98,9 +113,12 @@ const ReactiveLineChart: FC<IReactiveChart<LineChartCustomProps>> = (props) => {
     error,
     flatRows,
     xKey,
+    axisType,
+    xs,
     series,
     smooth,
     area,
+    withRange,
     options,
     theme,
     colorScheme
@@ -126,7 +144,9 @@ const ReactiveLineChart: FC<IReactiveChart<LineChartCustomProps>> = (props) => {
       <HMChart
         option={option}
         loading={loading}
+        zoom={zoom}
         onClick={handleClick}
+        onZoom={onZoom}
         style={{ height: '100%' }}
       />
     </ChartContainer>
