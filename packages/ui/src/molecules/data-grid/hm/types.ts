@@ -133,6 +133,14 @@ export interface IDataGridFilters<
   gap?: MantineSpacing;
 }
 
+/** What the person mostly does on the grid, such as adding a row */
+export interface IDataGridAction {
+  label: string;
+  /** A plus by default; alone in a narrow slot, with the label as its tooltip */
+  icon?: ReactNode;
+  onClick: () => void;
+}
+
 type SortDirection = 'ASC' | 'DESC';
 
 export interface ISortColumn<T extends TRowBase> {
@@ -199,6 +207,9 @@ export interface IHMDataGrid<
 
   /** Search and filters above the rows, which the grid applies itself */
   filters?: IDataGridFilters<TRow, TFilterValues>;
+
+  /** The main action, at the right of the filters above the rows */
+  action?: IDataGridAction;
 
   /** Shown in the card under the rows, for example a "Showing 1–4 of 12" bar;
    * a function receives the rows that the filters keep */

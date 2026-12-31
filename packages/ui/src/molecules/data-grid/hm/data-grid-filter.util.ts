@@ -136,6 +136,21 @@ export const getFilterFields = (
     return filter;
   }) as FilterType[];
 
+/** The narrowest slot, in pixels, that holds the most useful fields on one line, beside the grid's main action */
+export const getLineWidth = (filters: FilterType[], withAction: boolean) => {
+  const shown = filters.filter(({ isSecondary }) => !isSecondary);
+  const hasMore = shown.length < filters.length;
+  const widths = [
+    // a period is its presets, then the button of its own range
+    ...shown.map(({ type, customProps }) =>
+      type === 'period' ? 130 + 44 * (customProps?.presets?.length ?? 0) : 120
+    ),
+    ...(hasMore ? [130] : []),
+    ...(withAction ? [170] : [])
+  ];
+  return widths.reduce((total, width) => total + width + 12, 0);
+};
+
 /** How many filters hold another value than at their start */
 export const countActiveFilters = (
   filters: FilterType[],

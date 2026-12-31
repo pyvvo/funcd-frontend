@@ -64,6 +64,7 @@ paths:
 ## Filters
 
 - A bar of filters holds on one line, above what it filters. Show the most used ones and put the rest behind the "Filters" button: in `HMDataGrid`'s `filters`, mark them `isSecondary`. Which ones show is a design choice of the page. The bar follows its slot's width, not the screen's: its fields shrink, then the search alone stays beside the button.
+- The main action of a page that shows a table, such as `Add a charge`, is the grid's `action`, at the right of its filters, not a button at the top of the page.
 - A filter says its name inside its field, as its placeholder, with an icon (`customProps.leftSection`), and has no title above.
 
 ## Unused or legacy parts

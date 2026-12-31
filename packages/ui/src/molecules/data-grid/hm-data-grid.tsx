@@ -8,8 +8,8 @@ import {
 import DataGrid from 'react-data-grid';
 import 'react-data-grid/lib/styles.css';
 import styles from './hm-data-grid.module.css';
+import DataGridBar from './hm/data-grid-bar';
 import DataGridContainer from './hm/data-grid-container';
-import DataGridFilters from './hm/data-grid-filters';
 import EmptyRows from './hm/empty-rows';
 import RenderCheckbox from './hm/render-checkbox';
 import { IHMDataGrid, RowHeight } from './hm/types';
@@ -42,6 +42,7 @@ const HMDataGrid = <
     withSorting = false,
     withFill = false,
     filters,
+    action,
     footer,
     emptyIcon,
     emptyText,
@@ -115,11 +116,11 @@ const HMDataGrid = <
     </>
   );
 
-  if (!filters) return grid;
+  if (!filters && !action) return grid;
 
   return (
     <Box className={styles.filtered} mod={{ fill: withFill }}>
-      <DataGridFilters filters={filters} rows={rows} />
+      <DataGridBar filters={filters} action={action} rows={rows} />
       {grid}
     </Box>
   );

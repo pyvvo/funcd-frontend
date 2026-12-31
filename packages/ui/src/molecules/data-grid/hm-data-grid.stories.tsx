@@ -480,6 +480,7 @@ const FilteredGrid = () => {
         ]}
         rows={payments}
         filters={filters}
+        action={{ label: 'Add a payment', onClick: action('onAdd') }}
         footer={(rows) => (
           <Text size="sm" data-testid="kept-count">
             {rows.length} payments
@@ -535,7 +536,9 @@ export const Filters: Story = {
     await userEvent.click(
       await body.findByTestId('state', {}, { timeout: 5000 })
     );
-    await userEvent.click(await body.findByRole('option', { name: 'Paid' }));
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Paid' }, { timeout: 5000 })
+    );
     await expectKept(0, '0.00');
     await expect(
       canvas.getByRole('button', { name: 'Filters (2)' })
@@ -547,22 +550,29 @@ export const Filters: Story = {
 // panel, the search alone stays beside the button, on one line.
 export const NarrowFilters: Story = {
   render: () => (
-    <Box w={600}>
+    <Box w={460}>
       <FilteredGrid />
     </Box>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
-    const button = canvas.getByRole('button', { name: 'Filters' });
 
-    await waitFor(async () => {
-      await expect(canvas.queryByTestId('shop')).not.toBeInTheDocument();
-    });
+    await waitFor(
+      async () => {
+        await expect(canvas.queryByTestId('shop')).not.toBeInTheDocument();
+      },
+      { timeout: 5000 }
+    );
+    const button = canvas.getByRole('button', { name: 'Filters' });
     const { top } = canvas.getByTestId('search').getBoundingClientRect();
     await expect(
       Math.abs(button.getBoundingClientRect().top - top)
     ).toBeLessThan(2);
+    // the action keeps its icon alone, and its name for a screen reader
+    await expect(
+      canvas.getByRole('button', { name: 'Add a payment' })
+    ).toHaveTextContent('');
     await userEvent.click(button);
     await expect(
       await body.findByTestId('shop', {}, { timeout: 5000 })

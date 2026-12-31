@@ -1,0 +1,11 @@
+.filters {
+  flex: 1;
+  min-width: 0;
+}
+
+/* On the right, also without filters; it wears the grid's corners. */
+.action {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  border-radius: var(--mantine-grid-border-radius);
+}

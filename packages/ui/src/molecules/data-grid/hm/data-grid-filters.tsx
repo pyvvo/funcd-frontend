@@ -1,12 +1,7 @@
 import { IReactiveFieldMeta, ReactiveForm } from '@/reactive-form';
 import { FormProps, JSONData } from '@/types';
-import { Box, Button, Flex, Popover, useMantineTheme } from '@mantine/core';
-import {
-  useClickOutside,
-  useDisclosure,
-  useElementSize,
-  useMediaQuery
-} from '@mantine/hooks';
+import { Box, Button, Flex, Popover } from '@mantine/core';
+import { useClickOutside, useDisclosure } from '@mantine/hooks';
 import { IconAdjustmentsHorizontal, IconSearch } from '@tabler/icons-react';
 import { useMemo, useState } from 'react';
 import BottomDrawer from '../../avatar-menu/bottom-drawer';
@@ -21,13 +16,14 @@ interface IDataGridFiltersBar<
 > {
   filters: IDataGridFilters<TRow, TFilterValues>;
   rows: TRow[];
+  /** Whether the others open in a popover, or in a phone's drawer */
+  isLaptop?: boolean;
+  /** Whether the slot holds the most useful filters on one line */
+  isWide?: boolean;
 }
 
 const toMeta = (fields: unknown[]) =>
   [{ name: 'filters', fields }] as IReactiveFieldMeta<JSONData>[];
-
-// The narrowest slot that holds the most useful filters on one line, in pixels
-const lineWidth = 768;
 
 // The grid's search and filters, always on one line. The most useful ones show,
 // and a button holds those that are secondary. In a narrow slot the search alone
@@ -39,18 +35,9 @@ const DataGridFilters = <
 >(
   props: IDataGridFiltersBar<TRow, TFilterValues>
 ) => {
-  const { filters, rows } = props;
+  const { filters, rows, isLaptop, isWide } = props;
   const { meta, gap = 'sm' } = filters;
   const form = filters.form as unknown as FormProps<JSONData>;
-  const theme = useMantineTheme();
-  const isLaptop = useMediaQuery(
-    `(min-width: ${theme.breakpoints.sm})`,
-    undefined,
-    { getInitialValueInEffect: false }
-  );
-  const { ref, width } = useElementSize();
-  // unknown until it is measured, before the first paint
-  const isWide = isLaptop && (width === 0 || width >= lineWidth);
   const [opened, { toggle, close }] = useDisclosure(false);
   const [button, setButton] = useState<HTMLElement | null>(null);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
@@ -108,7 +95,7 @@ const DataGridFilters = <
   );
 
   return (
-    <Box ref={ref} className={styles.root} data-testid="grid-filters">
+    <Box className={styles.root} data-testid="grid-filters">
       <Flex
         className={isWide ? styles.line : styles.narrow}
         align="flex-end"
