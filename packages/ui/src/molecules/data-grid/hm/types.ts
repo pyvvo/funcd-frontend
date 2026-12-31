@@ -1,4 +1,6 @@
-import { Flatten, NestedKeyOf } from '@/types';
+import { FieldMeta, InputType } from '@/reactive-form';
+import { Flatten, FormProps, JSONData, NestedKeyOf } from '@/types';
+import { MantineSpacing } from '@mantine/core';
 import { JSX, ReactNode } from 'react';
 import { DataGridProps, RenderCheckboxProps } from 'react-data-grid';
 
@@ -102,13 +104,53 @@ export type IColumn<TRow extends TRowBase> =
   | IFieldColumn<TRow>
   | IRenderColumn<TRow>;
 
+/**
+ * A filter of the grid: a field as ReactiveForm takes it, whose type says which
+ * rows its value keeps. A text keeps the rows that hold each of its words,
+ * whatever their case and accents; a period those between its two ends; a
+ * switch or a checkbox, once on, those where the column is true; any other
+ * field those that hold its value. An empty value keeps every row.
+ */
+export type DataGridFilterType<
+  TRow extends TRowBase,
+  TFilterValues extends JSONData = JSONData
+> = FieldMeta<TFilterValues, InputType> & {
+  /** The column that the value is compared with, `fieldKey` by default: a text may search in several */
+  rowKey?: NestedKeyOf<TRow> | NestedKeyOf<TRow>[];
+  /** Behind the bar's Filters button, for a filter that is seldom used */
+  isSecondary?: boolean;
+};
+
+export interface IDataGridFilters<
+  TRow extends TRowBase,
+  TFilterValues extends JSONData = JSONData
+> {
+  /** The fields, as ReactiveForm takes them. A select without `data` offers the values of its column */
+  meta: { name?: string; fields: DataGridFilterType<TRow, TFilterValues>[] }[];
+  /** The form that holds the filters' values, which the caller may share or watch */
+  form: FormProps<TFilterValues>;
+  /** Space between the filters, `sm` by default */
+  gap?: MantineSpacing;
+}
+
+/** What the person mostly does on the grid, such as adding a row */
+export interface IDataGridAction {
+  label: string;
+  /** A plus by default; alone in a narrow slot, with the label as its tooltip */
+  icon?: ReactNode;
+  onClick: () => void;
+}
+
 type SortDirection = 'ASC' | 'DESC';
 
 export interface ISortColumn<T extends TRowBase> {
   readonly columnKey: keyof T;
   readonly direction: SortDirection;
 }
-export interface IHMDataGrid<TRow extends TRowBase> {
+export interface IHMDataGrid<
+  TRow extends TRowBase,
+  TFilterValues extends JSONData = JSONData
+> {
   /** An array of objects representing each column on the grid
    * @see  {mantine-data-grid} https://github.com/Kuechlin/mantine-data-grid/blob/18b1fcc5b2b40f6af6ad9e82d3ee49ccb2111642/src/types.ts#L48
    * @see  {react-data-grid} https://github.com/adazzle/react-data-grid/blob/921fc3d6b6c8b8778af3017aa1688e650a8994d9/src/DataGrid.tsx#L103
@@ -163,8 +205,15 @@ export interface IHMDataGrid<TRow extends TRowBase> {
   /** Takes its parent's height and scrolls inside it; the parent needs a height */
   withFill?: boolean;
 
-  /** Shown in the card under the rows, for example a "Showing 1–4 of 12" bar */
-  footer?: ReactNode;
+  /** Search and filters above the rows, which the grid applies itself */
+  filters?: IDataGridFilters<TRow, TFilterValues>;
+
+  /** The main action, at the right of the filters above the rows */
+  action?: IDataGridAction;
+
+  /** Shown in the card under the rows, for example a "Showing 1–4 of 12" bar;
+   * a function receives the rows that the filters keep */
+  footer?: ReactNode | ((rows: TRow[]) => ReactNode);
 
   /** Shown above `emptyText` when there are no rows (an inbox by default) */
   emptyIcon?: ReactNode;

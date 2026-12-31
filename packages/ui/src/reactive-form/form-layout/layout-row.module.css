@@ -1,0 +1,11 @@
+/* Fields side by side, lined up on their controls, their labels above. */
+.fields {
+  flex-wrap: wrap;
+  align-items: flex-end;
+
+  /* A field takes its control's width, and a field that fills its line, such as a select, at least this one. */
+  & > * {
+    flex: 0 1 auto;
+    min-width: 200px;
+  }
+}

@@ -1,3 +1,9 @@
+import {
+  FormBuilder,
+  ReactivePeriod,
+  ReactiveSelect,
+  ReactiveTextField
+} from '@/reactive-form';
 import { action } from 'storybook/actions';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
@@ -11,21 +17,30 @@ import {
 import {
   IconBrandNodejs,
   IconBrandPython,
+  IconBuildingStore,
   IconChevronLeft,
   IconChevronRight,
+  IconCircleDashed,
   IconCode,
   IconSearch,
   IconTrash
 } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import { ReactNode, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import HMDG from './hm-data-grid';
 import IconLabelCell from './hm/icon-label-cell';
 import ProgressCell from './hm/progress-cell';
 import StatusCell from './hm/status-cell';
 import TimeAgoCell from './hm/time-ago-cell';
 import TitleCell from './hm/title-cell';
-import { IColumn, IHMDataGrid } from './hm/types';
+import { IColumn, IDataGridFilters, IHMDataGrid } from './hm/types';
+import useFilteredRows from './hm/use-filtered-rows.hook';
+
+FormBuilder.defineWidget({ name: 'text', component: ReactiveTextField });
+FormBuilder.defineWidget({ name: 'select', component: ReactiveSelect });
+FormBuilder.defineWidget({ name: 'period', component: ReactivePeriod });
 
 type Story = StoryObj<IHMDataGrid<ICollector>>;
 
@@ -366,6 +381,205 @@ export const ButtonColumn: Story = {
 };
 
 // What the grid can build, one table per section.
+interface IPayment {
+  id: string;
+  name: string;
+  shop: string;
+  paidOn: string;
+  amount: number;
+  state: 'paid' | 'refused';
+}
+
+type PaymentFilters = {
+  search: string;
+  shop: string | null;
+  state: string | null;
+  // a PeriodValueType, whose keys are no fields of the form
+  period: unknown;
+};
+
+const payments: IPayment[] = [
+  ['Café crème', 'Bakery', '2026-03-02', 4.5, 'paid'],
+  ['Bread', 'Bakery', '2026-03-09', 1.2, 'paid'],
+  ['Novel', 'Bookshop', '2026-04-11', 21.9, 'refused'],
+  ['Atlas', 'Bookshop', '2026-04-12', 39, 'paid'],
+  ['Cafetière', 'Hardware store', '2026-05-20', 34.5, 'paid']
+].map(([name, shop, paidOn, amount, state], index) => ({
+  id: `payment-${index + 1}`,
+  name,
+  shop,
+  paidOn,
+  amount,
+  state
+})) as IPayment[];
+
+const paymentFilters: IDataGridFilters<IPayment, PaymentFilters>['meta'] = [
+  {
+    fields: [
+      {
+        type: 'text',
+        fieldKey: 'search',
+        label: 'Search',
+        rowKey: ['name', 'shop', 'amount']
+      },
+      {
+        type: 'select',
+        fieldKey: 'shop',
+        label: 'Shop',
+        customProps: { leftSection: <IconBuildingStore size={16} /> }
+      },
+      {
+        type: 'select',
+        fieldKey: 'state',
+        label: 'State',
+        isSecondary: true,
+        customProps: {
+          leftSection: <IconCircleDashed size={16} />,
+          data: [
+            { value: 'paid', label: 'Paid' },
+            { value: 'refused', label: 'Refused' }
+          ]
+        }
+      },
+      {
+        type: 'period',
+        fieldKey: 'period',
+        label: 'Period',
+        rowKey: 'paidOn',
+        isSecondary: true,
+        customProps: { presets: ['1M', '1Y', 'all'] }
+      }
+    ]
+  }
+];
+
+const FilteredGrid = () => {
+  const form = useForm<PaymentFilters>({
+    defaultValues: {
+      search: '',
+      shop: null,
+      state: null,
+      period: { preset: 'all' }
+    }
+  });
+  const filters = { meta: paymentFilters, form };
+  const kept = useFilteredRows(payments, filters);
+
+  return (
+    <>
+      <Text size="sm" c="dimmed" data-testid="kept-total">
+        {kept.reduce((total, { amount }) => total + amount, 0).toFixed(2)}
+      </Text>
+      <HMDG
+        columns={[
+          { key: 'name', name: 'Name' },
+          { key: 'shop', name: 'Shop' },
+          { key: 'paidOn', name: 'Paid on' },
+          { key: 'amount', name: 'Amount' },
+          { key: 'state', name: 'State' }
+        ]}
+        rows={payments}
+        filters={filters}
+        action={{ label: 'Add a payment', onClick: action('onAdd') }}
+        footer={(rows) => (
+          <Text size="sm" data-testid="kept-count">
+            {rows.length} payments
+          </Text>
+        )}
+      />
+      <Button
+        variant="subtle"
+        onClick={() =>
+          form.setValue('period', { from: '2026-04-01', to: '2026-04-11' })
+        }>
+        Early April
+      </Button>
+    </>
+  );
+};
+
+// The grid filters its rows itself: the search ignores case and accents, and
+// the shops to choose from are those of the rows.
+export const Filters: Story = {
+  render: () => <FilteredGrid />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const expectKept = (count: number, total: string) =>
+      waitFor(async () => {
+        await expect(canvas.getByTestId('kept-count')).toHaveTextContent(
+          `${count} payments`
+        );
+        await expect(canvas.getByTestId('kept-total')).toHaveTextContent(total);
+      });
+
+    const search = (text: string) =>
+      fireEvent.change(canvas.getByTestId('search'), {
+        target: { value: text }
+      });
+
+    await expectKept(5, '101.10');
+    await search('CAFE');
+    await expectKept(2, '39.00');
+    await search('CAFE 34.50');
+    await expectKept(1, '34.50');
+    await userEvent.click(canvas.getByLabelText('Clear Search'));
+    await expectKept(5, '101.10');
+    await userEvent.click(canvas.getByTestId('shop'));
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Bookshop' })
+    );
+    await expectKept(2, '60.90');
+    await userEvent.click(canvas.getByText('Early April'));
+    await expectKept(1, '21.90');
+    await userEvent.click(canvas.getByRole('button', { name: 'Filters (1)' }));
+    await userEvent.click(
+      await body.findByTestId('state', {}, { timeout: 5000 })
+    );
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Paid' }, { timeout: 5000 })
+    );
+    await expectKept(0, '0.00');
+    await expect(
+      canvas.getByRole('button', { name: 'Filters (2)' })
+    ).toHaveAttribute('aria-expanded', 'true');
+  }
+};
+
+// The bar follows its slot, not the screen: in a narrow one, such as beside a
+// panel, the search alone stays beside the button, on one line.
+export const NarrowFilters: Story = {
+  render: () => (
+    <Box w={460}>
+      <FilteredGrid />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await waitFor(
+      async () => {
+        await expect(canvas.queryByTestId('shop')).not.toBeInTheDocument();
+      },
+      { timeout: 5000 }
+    );
+    const button = canvas.getByRole('button', { name: 'Filters' });
+    const { top } = canvas.getByTestId('search').getBoundingClientRect();
+    await expect(
+      Math.abs(button.getBoundingClientRect().top - top)
+    ).toBeLessThan(2);
+    // the action keeps its icon alone, and its name for a screen reader
+    await expect(
+      canvas.getByRole('button', { name: 'Add a payment' })
+    ).toHaveTextContent('');
+    await userEvent.click(button);
+    await expect(
+      await body.findByTestId('shop', {}, { timeout: 5000 })
+    ).toBeInTheDocument();
+  }
+};
+
 export const Showcase: Story = {
   name: 'Showcase',
   parameters: { layout: 'padded' },

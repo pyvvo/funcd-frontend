@@ -1,0 +1,88 @@
+/* The bar's controls wear the grid's corners, in place of their own. */
+.root {
+  :global(.mantine-Input-input),
+  :global(.mantine-SegmentedControl-root),
+  :global(.mantine-Button-root) {
+    border-radius: var(--mantine-grid-border-radius);
+  }
+
+  /* A field says its name inside, as its placeholder: its label stays for screen readers. A slider has no inside. */
+  :global(.mantine-InputWrapper-root):not(:has([role='slider']))
+    > :global(.mantine-InputWrapper-label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* A field keeps its width when a cross appears in it. */
+  :global(.mantine-Input-input) {
+    width: 0;
+    min-width: 100%;
+  }
+
+  /* inside the control's own padding */
+  :global(.mantine-SegmentedControl-indicator),
+  :global(.mantine-SegmentedControl-label) {
+    border-radius: calc(var(--mantine-grid-border-radius) - 4px);
+  }
+}
+
+/* The fields behind the button, one under the other. */
+.others {
+  padding: var(--mantine-spacing-sm);
+
+  & > * {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mantine-spacing-sm);
+  }
+}
+
+.more {
+  flex-shrink: 0;
+}
+
+/* Never more than one line: the fields give up their width first, then a period's own button. */
+.line > :first-child {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+
+  & > * {
+    flex-shrink: 1000;
+    width: 200px;
+    min-width: 110px;
+  }
+
+  & > :has(:global(.mantine-SegmentedControl-root)) {
+    flex-shrink: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  :global(.mantine-Group-root) {
+    flex-wrap: nowrap;
+  }
+
+  :global(.mantine-SegmentedControl-root) {
+    flex-shrink: 0;
+  }
+
+  :global(.mantine-Button-root) {
+    min-width: 0;
+  }
+}
+
+/* In a narrow slot the search takes the line, beside the button of the others. */
+.narrow > :first-child {
+  flex: 1;
+  min-width: 0;
+
+  & > * {
+    flex: 1;
+    min-width: 0;
+  }
+}
