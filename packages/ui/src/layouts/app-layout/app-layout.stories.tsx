@@ -10,7 +10,7 @@ import {
   ReactRouterLoggerDecorator
 } from '@/story-utils';
 import { Simplify } from '@/types';
-import { MantineProvider, ThemeIcon } from '@mantine/core';
+import { Card, MantineProvider, Tabs, ThemeIcon } from '@mantine/core';
 import { SpotlightActionData } from '@mantine/spotlight';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
@@ -29,6 +29,10 @@ import {
   IconUser
 } from '@tabler/icons-react';
 import Chance from 'chance';
+import { FC } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { ContentLayout } from '../content-layout';
 import AL from './app-layout';
 
 type ComponentProps = Simplify<
@@ -237,4 +241,76 @@ export const CustomTheme: Story = {
       <AL {...args} />
     </MantineProvider>
   )
+};
+
+const TabbedPages: FC<{ cards: number }> = ({ cards }) => {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  return (
+    <ContentLayout
+      scrollKey={pathname}
+      bar={
+        <Tabs
+          value={pathname}
+          onChange={(to) => to && void navigate(to)}
+          data-testid="tabs">
+          <Tabs.List>
+            <Tabs.Tab value="/long">Long</Tabs.Tab>
+            <Tabs.Tab value="/short">Short</Tabs.Tab>
+          </Tabs.List>
+        </Tabs>
+      }>
+      {Array.from({ length: cards }, (_, index) => (
+        <Card key={index} h={160} data-testid={`card-${index}`}>
+          {index + 1}
+        </Card>
+      ))}
+      <Outlet />
+    </ContentLayout>
+  );
+};
+
+// The page scrolls inside its content, under its tabs: the window never does,
+// and a page too short to scroll keeps the tabs at the same width. Another page
+// starts at its top.
+export const WithContentScroll: Story = {
+  parameters: { layout: 'fullscreen' },
+  args: {
+    ...WithLogo.args,
+    withContentScroll: true,
+    offset: 60,
+    routes: [
+      { to: '/long', element: <TabbedPages cards={12} /> },
+      { to: '/short', element: <TabbedPages cards={1} /> }
+    ]
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const { documentElement } = canvasElement.ownerDocument;
+    const placeOf = (testId: string) =>
+      canvas.getByTestId(testId).getBoundingClientRect();
+    const start = placeOf('tabs');
+
+    canvas.getByTestId('card-11').scrollIntoView();
+    await waitFor(async () => {
+      await expect(placeOf('card-0').top).toBeLessThan(0);
+    });
+    await expect(placeOf('tabs').top).toBe(start.top);
+    await expect(documentElement.scrollHeight).toBe(
+      documentElement.clientHeight
+    );
+    // the content is as wide as the tabs
+    await expect(placeOf('card-0').right).toBe(start.right);
+
+    await userEvent.click(canvas.getByRole('tab', { name: 'Short' }));
+    await waitFor(async () => {
+      await expect(canvas.queryByTestId('card-11')).not.toBeInTheDocument();
+    });
+    await expect(placeOf('tabs').width).toBe(start.width);
+
+    await userEvent.click(canvas.getByRole('tab', { name: 'Long' }));
+    await canvas.findByTestId('card-11');
+    await expect(placeOf('card-0').top).toBeGreaterThan(start.bottom);
+  }
 };

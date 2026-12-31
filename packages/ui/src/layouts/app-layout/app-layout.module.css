@@ -18,3 +18,33 @@
 .main {
   padding-inline: 18px;
 }
+
+/* The content is as high as what the header leaves of the screen, and scrolls inside. The room of its scrollbar is
+   kept on a page that is too short to have one, so nothing moves from one page to another. */
+.root[data-content-scroll] {
+  @mixin larger-than $mantine-breakpoint-sm {
+    height: 100dvh;
+    overflow: hidden;
+
+    /* the header is fixed, out of the grid: its place in it takes no room */
+    .headerParent {
+      position: absolute;
+    }
+
+    .mainParent {
+      padding-block: 0;
+    }
+
+    .main {
+      height: 100dvh;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      padding-inline-end: 6px;
+    }
+
+    .mainParent[data-under-header] .main {
+      margin-top: 70px;
+      height: calc(100dvh - 70px);
+    }
+  }
+}

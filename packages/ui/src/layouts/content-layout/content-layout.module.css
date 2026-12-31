@@ -27,3 +27,52 @@
   gap: var(--mantine-spacing-md);
   min-width: 0;
 }
+
+/* The bar stays under the app's header, which is fixed: 5px from the top, 60px high. On a phone the window scrolls
+   under both. */
+.withBar {
+  display: flex;
+  flex-direction: column;
+}
+
+.bar {
+  position: sticky;
+  top: 70px;
+  z-index: 50;
+  padding-block: var(--mantine-spacing-md) 0;
+}
+
+/* In a content that scrolls inside, the bar is out of what scrolls. */
+:global([data-content-scroll]) {
+  @mixin larger-than $mantine-breakpoint-sm {
+    :global(main):has(.withBar) {
+      overflow: hidden;
+      padding-inline-end: 0;
+    }
+
+    /* what is between the app's layout and this one takes the height too */
+    .withBar {
+      flex: 1;
+      height: 100%;
+      min-height: 0;
+    }
+
+    /* as wide as the content, beside its scrollbar */
+    .bar {
+      position: static;
+      overflow-y: hidden;
+      flex-shrink: 0;
+      scrollbar-gutter: stable;
+      padding-inline-end: 6px;
+      padding-block-end: 2px;
+    }
+
+    .scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      padding-inline-end: 6px;
+    }
+  }
+}

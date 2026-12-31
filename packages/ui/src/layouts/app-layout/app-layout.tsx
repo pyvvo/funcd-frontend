@@ -27,6 +27,9 @@ interface ILayout {
   // the entries of the menu that the header's avatar opens, after the light/dark
   // switch
   avatarMenu?: IAvatarMenuItem[];
+  // the page scrolls inside its content, not the window: the header and the
+  // sidebar stay, and no scrollbar moves them. Phones keep the window's scroll
+  withContentScroll?: boolean;
 }
 
 const AppLayout: FC<ILayout> = (props) => {
@@ -40,6 +43,7 @@ const AppLayout: FC<ILayout> = (props) => {
     headerMatches,
     logo,
     avatarMenu,
+    withContentScroll = false,
     ...rest
   } = props;
   const location = useLocation();
@@ -64,10 +68,13 @@ const AppLayout: FC<ILayout> = (props) => {
   }, [location.pathname, headerMatches, modules]);
 
   return (
-    <Box {...rest}>
+    <Box
+      className={styles.root}
+      mod={{ 'content-scroll': withContentScroll }}
+      {...rest}>
       <Grid>
         {withHeader && (
-          <Grid.Col>
+          <Grid.Col className={styles.headerParent}>
             <Header
               moduleName={moduleName}
               modulePath={modulePath}
@@ -89,7 +96,10 @@ const AppLayout: FC<ILayout> = (props) => {
         </Grid.Col>
         <Grid.Col
           span="auto"
-          mod={{ header: !withHeader }}
+          mod={{
+            header: !withHeader,
+            'under-header': withHeader
+          }}
           className={styles.mainParent}>
           <Box component="main" className={styles.main}>
             <Outlet />
