@@ -1,8 +1,15 @@
 import { Box, BoxProps, rem, SimpleGrid } from '@mantine/core';
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useEffect, useRef } from 'react';
 import styles from './content-layout.module.css';
 
 interface IContentLayout extends BoxProps {
+  /** A bar that stays while the content scrolls under it, such as tabs. In an
+   * AppLayout with `withContentScroll`, only what is under it scrolls: a wrapper between the two takes the
+   * whole height */
+  bar?: ReactNode;
+  /** What the content is of, such as the page of the active tab: another one
+   * starts at its top */
+  scrollKey?: string;
   /** Shown above the content, such as stat cards; its items take as many
    * columns as fit */
   header?: ReactNode;
@@ -10,16 +17,36 @@ interface IContentLayout extends BoxProps {
   aside?: ReactNode;
   /** The narrowest a header item gets before the header wraps, in pixels */
   headerItemMinWidth?: number;
+  /** Holds in the height of an AppLayout with `withContentScroll`: a grid with
+   * `withFill="content"` scrolls inside, not the page. Not on a phone */
+  withFill?: boolean;
   children?: ReactNode;
 }
 
 // Arranges a page's content under the app header: its header, then the main
 // content and its aside. It follows its own width, not the screen's.
 const ContentLayout: FC<IContentLayout> = (props) => {
-  const { header, aside, headerItemMinWidth = 220, children, ...rest } = props;
+  const {
+    bar,
+    scrollKey,
+    header,
+    aside,
+    headerItemMinWidth = 220,
+    withFill,
+    children,
+    ...rest
+  } = props;
+  const ref = useRef<HTMLDivElement>(null);
 
-  return (
-    <Box className={styles.root} {...rest}>
+  // the content scrolls, or the window on a phone
+  useEffect(() => {
+    if (scrollKey === undefined) return;
+    ref.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
+  }, [scrollKey]);
+
+  const content = (
+    <>
       {header && (
         <SimpleGrid
           minColWidth={rem(headerItemMinWidth)}
@@ -35,6 +62,25 @@ const ContentLayout: FC<IContentLayout> = (props) => {
             {aside}
           </Box>
         )}
+      </Box>
+    </>
+  );
+
+  if (!bar) {
+    return (
+      <Box className={styles.root} mod={{ fill: withFill }} {...rest}>
+        {content}
+      </Box>
+    );
+  }
+
+  return (
+    <Box className={styles.withBar}>
+      <Box className={styles.bar}>{bar}</Box>
+      <Box ref={ref} className={styles.scroll}>
+        <Box className={styles.root} mod={{ fill: withFill }} {...rest}>
+          {content}
+        </Box>
       </Box>
     </Box>
   );

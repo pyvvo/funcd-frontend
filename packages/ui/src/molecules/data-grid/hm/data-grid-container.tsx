@@ -20,6 +20,8 @@ interface IDataGridContainer extends PaperProps {
   clearText?: string;
   onClearSelection?: () => void;
   footer?: ReactNode;
+  /** Over the rows, such as a scrollbar */
+  overlay?: ReactNode;
   children: ReactNode;
 }
 
@@ -33,6 +35,7 @@ const DataGridContainer: FC<IDataGridContainer> = (props) => {
     clearText = 'Clear',
     onClearSelection,
     footer,
+    overlay,
     ...rest
   } = props;
 
@@ -56,7 +59,13 @@ const DataGridContainer: FC<IDataGridContainer> = (props) => {
           </Group>
         </Box>
       ) : null}
-      <Box className={styles.list}>{children}</Box>
+      <Box className={styles.list}>
+        {children}
+        <Box className={`${styles.edge} ${styles.above}`} />
+        <Box className={`${styles.edge} ${styles.below}`} />
+        <Box className={`${styles.edge} ${styles.after}`} />
+        {overlay}
+      </Box>
       <Box className={styles.footer}>{footer}</Box>
     </Paper>
   );

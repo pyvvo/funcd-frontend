@@ -11,11 +11,13 @@ import styles from './hm-data-grid.module.css';
 import DataGridBar from './hm/data-grid-bar';
 import DataGridContainer from './hm/data-grid-container';
 import EmptyRows from './hm/empty-rows';
+import GridScrollbar from './hm/grid-scrollbar';
 import RenderCheckbox from './hm/render-checkbox';
 import { IHMDataGrid, RowHeight } from './hm/types';
 import useRGDParser from './hm/use-data-gri-parser.hook';
 import useFilteredRows from './hm/use-filtered-rows.hook';
 import useRenderRow from './hm/use-render-row.hook';
+import useScrollEdges from './hm/use-scroll-edges.hook';
 
 const HMDataGrid = <
   TRow extends Record<string, any>,
@@ -41,6 +43,7 @@ const HMDataGrid = <
     withRowSelection = false,
     withSorting = false,
     withFill = false,
+    scrollbar = 'beside',
     filters,
     action,
     footer,
@@ -77,6 +80,9 @@ const HMDataGrid = <
 
   const parsedData = useRGDParser<TRow>(data);
 
+  const isBeside = scrollbar === 'beside';
+  const { ref, edges, measure } = useScrollEdges(shownRows.length, rowHeight);
+
   const grid = (
     <>
       <DataGridContainer
@@ -86,16 +92,28 @@ const HMDataGrid = <
         selectionActions={selectionActions}
         selectedText={selectedText}
         clearText={clearText}
+        overlay={
+          scrollbar === 'over' &&
+          (edges.isAbove || edges.isBelow) && <GridScrollbar gridRef={ref} />
+        }
         onClearSelection={
           onSelectedRowsChange
             ? () => onSelectedRowsChange(new Set())
             : undefined
         }
-        footer={typeof footer === 'function' ? footer(shownRows) : footer}
+        footer={
+          typeof footer === 'function'
+            ? footer(shownRows, { lastRow: edges.lastRow })
+            : footer
+        }
         mod={{
           fill: withFill,
           clickable: !!onRowClick,
-          'cell-outline': withCellOutline
+          'cell-outline': withCellOutline,
+          'no-scrollbar': !isBeside,
+          above: !isBeside && edges.isAbove,
+          below: !isBeside && edges.isBelow,
+          after: !isBeside && edges.isAfter
         }}
         style={{
           '--data-grid-row-height': rem(rowHeight),
@@ -105,6 +123,8 @@ const HMDataGrid = <
             height; without `maxRows` the grid shows every row. */}
         <DataGrid
           {...parsedData}
+          ref={ref}
+          onScroll={measure}
           className={computedColorScheme === 'dark' ? 'rdg-dark' : 'rdg-light'}
           renderers={{
             ...parsedData.renderers,
