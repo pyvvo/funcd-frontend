@@ -1,6 +1,6 @@
 import { IReactiveFieldMeta, ReactiveForm } from '@/reactive-form';
 import { FormProps, JSONData } from '@/types';
-import { Box, Button, Popover, useMantineTheme } from '@mantine/core';
+import { Box, Button, Flex, Popover, useMantineTheme } from '@mantine/core';
 import { useClickOutside, useDisclosure, useMediaQuery } from '@mantine/hooks';
 import { IconAdjustmentsHorizontal, IconSearch } from '@tabler/icons-react';
 import { useMemo, useState } from 'react';
@@ -31,7 +31,7 @@ const DataGridFilters = <
   props: IDataGridFiltersBar<TRow, TFilterValues>
 ) => {
   const { filters, rows } = props;
-  const { meta } = filters;
+  const { meta, gap = 'sm' } = filters;
   const form = filters.form as unknown as FormProps<JSONData>;
   const theme = useMantineTheme();
   const isLaptop = useMediaQuery(
@@ -97,10 +97,12 @@ const DataGridFilters = <
 
   if (isLaptop) {
     return (
-      <Box
-        className={`${styles.root} ${styles.line}`}
+      <Flex
+        className={styles.root}
+        align="flex-end"
+        gap={gap}
         data-testid="grid-filters">
-        <ReactiveForm meta={shownMeta} form={form} layout="row" />
+        <ReactiveForm meta={shownMeta} form={form} layout="row" gap={gap} />
         {more && (
           <Popover
             opened={opened}
@@ -115,7 +117,7 @@ const DataGridFilters = <
             </Popover.Dropdown>
           </Popover>
         )}
-      </Box>
+      </Flex>
     );
   }
 

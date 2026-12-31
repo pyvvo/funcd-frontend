@@ -19,12 +19,6 @@
   }
 }
 
-.line {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--mantine-spacing-md);
-}
-
 .more {
   flex-shrink: 0;
 }

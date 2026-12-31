@@ -1,5 +1,6 @@
 import { FieldMeta, InputType } from '@/reactive-form';
 import { Flatten, FormProps, JSONData, NestedKeyOf } from '@/types';
+import { MantineSpacing } from '@mantine/core';
 import { JSX, ReactNode } from 'react';
 import { DataGridProps, RenderCheckboxProps } from 'react-data-grid';
 
@@ -128,6 +129,8 @@ export interface IDataGridFilters<
   meta: { name?: string; fields: DataGridFilterType<TRow, TFilterValues>[] }[];
   /** The form that holds the filters' values, which the caller may share or watch */
   form: FormProps<TFilterValues>;
+  /** Space between the filters, `sm` by default */
+  gap?: MantineSpacing;
 }
 
 type SortDirection = 'ASC' | 'DESC';

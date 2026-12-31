@@ -1,16 +1,21 @@
-import { Box } from '@mantine/core';
+import { Box, Flex, MantineSpacing } from '@mantine/core';
 import { Children, FC, ReactNode } from 'react';
 import styles from './layout-row.module.css';
 
-const LayoutRow: FC<{ children?: ReactNode }> = (props) => {
-  const { children, ...rest } = props;
+interface ILayoutRow {
+  children?: ReactNode;
+  gap?: MantineSpacing;
+}
+
+const LayoutRow: FC<ILayoutRow> = (props) => {
+  const { children, gap = 'sm', ...rest } = props;
 
   return (
-    <Box className={styles.fields} {...rest}>
+    <Flex className={styles.fields} gap={gap} {...rest}>
       {Children.map(children, (child) => (
         <Box>{child}</Box>
       ))}
-    </Box>
+    </Flex>
   );
 };
 
