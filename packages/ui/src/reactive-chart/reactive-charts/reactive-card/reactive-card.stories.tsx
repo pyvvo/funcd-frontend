@@ -1,4 +1,5 @@
 import { ReactiveDashboardDecorator } from '@/story-utils';
+import { budgetData } from '@/story-utils/payload/budget.payload';
 import { chartData } from '@/story-utils/payload/chart.payload';
 import { Progress, Stack, Text } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react';
@@ -382,5 +383,70 @@ export const ErrorCards: Story = {
         customProps: { value: 'count' }
       }
     ])
+  }
+};
+
+// A value that moved, one that is a forecast, whose badge says what it
+// supposes, and one set against what comes next: the tax is due before the
+// invoice that would pay for it.
+export const ChangeForecastAndOutlook: StoryObj<
+  Omit<IReactiveDashboard<typeof budgetData>, 'data' | 'onChartClick'>
+> = {
+  decorators: [ReactiveDashboardDecorator(budgetData)],
+  play: async ({ canvasElement }) => {
+    await expectCard(canvasElement, 'income', '€3,000.00', '-€42.50 than last');
+    await expectCard(canvasElement, 'left', '€1,200.00', 'Forecast', '+€85.30');
+    await expectCard(canvasElement, 'account', '€1,450.00', '€455.00 missing');
+  },
+  args: {
+    meta: [
+      {
+        groupKey: 'cards',
+        charts: [
+          {
+            chartKey: 'account',
+            type: 'card',
+            dataKey: 'account',
+            title: 'Balance',
+            layout: { x: 0, y: 0, w: 4, h: 1 },
+            customProps: {
+              value: 'amount',
+              format: euros,
+              outlook: {
+                dataKey: 'upcoming',
+                dateKey: 'on',
+                valueKey: 'amount',
+                label: 'after upcoming bills'
+              }
+            }
+          },
+          {
+            chartKey: 'income',
+            type: 'card',
+            dataKey: 'income',
+            title: 'Income',
+            layout: { x: 4, y: 0, w: 4, h: 1 },
+            customProps: {
+              value: 'amount',
+              format: euros,
+              change: { key: 'change', label: 'than last month' }
+            }
+          },
+          {
+            chartKey: 'left',
+            type: 'card',
+            dataKey: 'left',
+            title: 'Left to spend',
+            layout: { x: 8, y: 0, w: 4, h: 1 },
+            customProps: {
+              value: 'amount',
+              format: euros,
+              forecastKey: 'forecast',
+              change: { key: 'change', label: 'than last month' }
+            }
+          }
+        ]
+      }
+    ]
   }
 };

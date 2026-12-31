@@ -3,7 +3,7 @@ import { ECOption } from '@/molecules/hm-chart';
 import { FormProps, JSONData, NestedKeyOf } from '@/types';
 import { ECElementEvent } from 'echarts/core';
 
-export type ChartType = 'bar' | 'line' | 'pie' | 'card';
+export type ChartType = 'bar' | 'line' | 'pie' | 'card' | 'split' | 'list';
 
 export interface IChartClickParams {
   chartKey: string;

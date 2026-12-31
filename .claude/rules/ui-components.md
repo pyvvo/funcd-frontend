@@ -67,6 +67,12 @@ paths:
 - The main action of a page that shows a table, such as `Add a charge`, is the grid's `action`, at the right of its filters, not a button at the top of the page.
 - A filter says its name inside its field, as its placeholder, with an icon (`customProps.leftSection`), and has no title above.
 
+## Dashboards
+
+- A dashboard is a meta over rows (`ReactiveDashboard`): a page adds a chart type with `ChartBuilder.defineWidget`.
+- Rows that are read, not compared, are one component: `list` (`ReactiveList`). Its options say what they are: the largest (`withBar`), what comes next (`dateKey`), what waits for the reader (`levelKey`). Add an option to it rather than a second list.
+- `layout.h: 'content'` gives a list or a split the height of what it holds.
+
 ## Unused or legacy parts
 
 Check with the user before building on these:

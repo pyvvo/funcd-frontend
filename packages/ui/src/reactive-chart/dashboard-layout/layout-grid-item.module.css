@@ -18,4 +18,10 @@
     flex: 1;
     aspect-ratio: 5 / 3;
   }
+
+  /* The height of what it holds, or of its row's tallest neighbour. */
+  &[data-content-height] {
+    flex: 1;
+    height: auto;
+  }
 }
