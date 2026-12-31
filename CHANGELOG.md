@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.20.0](https://github.com/pyvvo/funcd-frontend/compare/v0.19.0...v0.20.0) (2026-12-31)
+
+
+### Features
+
+* **ui:** draw lists and splits in a dashboard ([#88](https://github.com/pyvvo/funcd-frontend/issues/88)) ([383acf9](https://github.com/pyvvo/funcd-frontend/commit/383acf922f048f24692a5d61653061dab459b2fa))
+* **ui:** filter a data grid with a reactive form ([#86](https://github.com/pyvvo/funcd-frontend/issues/86)) ([8750b71](https://github.com/pyvvo/funcd-frontend/commit/8750b71977f49d5d59eea491310b5c10a397d6e7))
+
+
+### Bug Fixes
+
+* **ui:** order a dashboard's list by dates too ([#89](https://github.com/pyvvo/funcd-frontend/issues/89)) ([a60623f](https://github.com/pyvvo/funcd-frontend/commit/a60623ffc5d9827435912d9aa1560fb4e42852f6))
+
 ## [0.19.0](https://github.com/pyvvo/funcd-frontend/compare/v0.18.1...v0.19.0) (2026-12-27)
 
 
