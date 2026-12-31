@@ -7,11 +7,11 @@ import {
 } from '@mantine/core';
 import DataGrid from 'react-data-grid';
 import 'react-data-grid/lib/styles.css';
+import { ScrollThumb } from '../scroll-thumb';
 import styles from './hm-data-grid.module.css';
 import DataGridBar from './hm/data-grid-bar';
 import DataGridContainer from './hm/data-grid-container';
 import EmptyRows from './hm/empty-rows';
-import GridScrollbar from './hm/grid-scrollbar';
 import RenderCheckbox from './hm/render-checkbox';
 import { IHMDataGrid, RowHeight } from './hm/types';
 import useRGDParser from './hm/use-data-gri-parser.hook';
@@ -94,7 +94,9 @@ const HMDataGrid = <
         clearText={clearText}
         overlay={
           scrollbar === 'over' &&
-          (edges.isAbove || edges.isBelow) && <GridScrollbar gridRef={ref} />
+          (edges.isAbove || edges.isBelow) && (
+            <ScrollThumb getElement={() => ref.current?.element} />
+          )
         }
         onClearSelection={
           onSelectedRowsChange

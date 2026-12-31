@@ -63,7 +63,7 @@ paths:
 
 ## Scrolling
 
-- A page has one scroll. In an `AppLayout` with `withContentScroll` it is the content's, under the `bar` of its `ContentLayout`, such as tabs; on a phone it is the window's.
+- A page has one scroll. In an `AppLayout` with `withContentScroll` it is the content's, under the `bar` of its `ContentLayout`, such as tabs; on a phone it is the window's. `contentScrollbar="over"` makes its scrollbar thin, in the margin, and fades the edges.
 - A page whose table is the point gives the scroll to the table: `ContentLayout` with `withFill`, and `HMDataGrid` with `withFill="content"` and `scrollbar="over"`. The scrollbar is over the rows, the edges fade, and the footer says how far the reader is (`lastRow`).
 
 ## Filters

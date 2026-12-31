@@ -5,6 +5,7 @@ import { FC, ReactNode, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { BottomBar } from '../bottom-bar';
 import { Header } from '../header';
+import { ScrollBox } from '../scroll-box';
 import { SideBar } from '../sidebar';
 import { IModuleLink } from '../types';
 import styles from './app-layout.module.css';
@@ -30,6 +31,10 @@ interface ILayout {
   // the page scrolls inside its content, not the window: the header and the
   // sidebar stay, and no scrollbar moves them. Phones keep the window's scroll
   withContentScroll?: boolean;
+  // with it, where the content's scrollbar is: `beside` the content, which gives
+  // it a column, the default; `over` its margin, thin; or `none`. The last two
+  // fade the edges where there is more to see
+  contentScrollbar?: 'beside' | 'over' | 'none';
 }
 
 const AppLayout: FC<ILayout> = (props) => {
@@ -44,6 +49,7 @@ const AppLayout: FC<ILayout> = (props) => {
     logo,
     avatarMenu,
     withContentScroll = false,
+    contentScrollbar = 'beside',
     ...rest
   } = props;
   const location = useLocation();
@@ -70,7 +76,10 @@ const AppLayout: FC<ILayout> = (props) => {
   return (
     <Box
       className={styles.root}
-      mod={{ 'content-scroll': withContentScroll }}
+      mod={{
+        'content-scroll': withContentScroll,
+        'content-scrollbar': contentScrollbar
+      }}
       {...rest}>
       <Grid>
         {withHeader && (
@@ -102,7 +111,9 @@ const AppLayout: FC<ILayout> = (props) => {
           }}
           className={styles.mainParent}>
           <Box component="main" className={styles.main}>
-            <Outlet />
+            <ScrollBox>
+              <Outlet />
+            </ScrollBox>
           </Box>
         </Grid.Col>
       </Grid>

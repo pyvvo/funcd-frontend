@@ -314,3 +314,28 @@ export const WithContentScroll: Story = {
     await expect(placeOf('card-0').top).toBeGreaterThan(start.bottom);
   }
 };
+
+// The same page, with a thin scrollbar over the margin: it takes no column, and
+// the content fades under the tabs and at the bottom where there is more of it.
+export const WithThinContentScrollbar: Story = {
+  ...WithContentScroll,
+  args: { ...WithContentScroll.args, contentScrollbar: 'over' },
+  play: async (context) => {
+    const canvas = within(context.canvasElement);
+    const shownThumbs = () =>
+      canvas
+        .getAllByTestId('scroll-thumb')
+        .filter((thumb) => thumb.offsetParent !== null);
+    await waitFor(async () => {
+      await expect(shownThumbs()).toHaveLength(1);
+    });
+    await WithContentScroll.play?.(context);
+
+    // nothing to scroll: no scrollbar
+    await userEvent.click(canvas.getByRole('tab', { name: 'Short' }));
+    await waitFor(async () => {
+      await expect(shownThumbs()).toHaveLength(0);
+    });
+    await userEvent.click(canvas.getByRole('tab', { name: 'Long' }));
+  }
+};

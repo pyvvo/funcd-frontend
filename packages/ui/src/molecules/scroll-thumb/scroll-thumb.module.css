@@ -1,7 +1,7 @@
-/* Under the header, over the rows: only the thumb takes the pointer. */
+/* Over what scrolls, under its header if it has one: only the thumb takes the pointer. */
 .track {
   position: absolute;
-  top: calc(var(--grid-header-height, 44px) + 4px);
+  top: calc(var(--scroll-track-top, 0px) + 4px);
   right: 2px;
   bottom: 4px;
   z-index: 3;
@@ -11,10 +11,10 @@
 
 .thumb {
   position: absolute;
-  top: calc(var(--grid-thumb-top, 0) * 100%);
+  top: calc(var(--scroll-thumb-top, 0) * 100%);
   right: 0;
   width: 14px;
-  height: max(calc(var(--grid-thumb-size, 1) * 100%), 28px);
+  height: max(calc(var(--scroll-thumb-size, 1) * 100%), 28px);
   pointer-events: auto;
   touch-action: none;
 
