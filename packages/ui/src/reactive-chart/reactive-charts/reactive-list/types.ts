@@ -18,7 +18,7 @@ export type ListCustomProps<TRow extends JSONData = JSONData> = {
   /** Draws the first letter of each name in front of it */
   withInitial?: boolean;
   /**
-   * Row key of a day, as YYYY-MM-DD, which is drawn in front of the name, with
+   * Row key of a day, a date or a text as YYYY-MM-DD, which is drawn in front of the name, with
    * how far it is under it. The earliest comes first, and the values say which
    * way they go: those below zero go out.
    */

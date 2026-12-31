@@ -6,6 +6,8 @@ import { ListCustomProps, ListLevelType } from './types';
 export interface IListLine {
   row: JSONData;
   value: number;
+  /** Its day, as YYYY-MM-DD, in a list by day */
+  day?: string;
   level: ListLevelType;
   /** Whether what pays it no longer covers it on its day */
   isUncovered: boolean;
@@ -30,8 +32,9 @@ export const getListLines = (
     });
     const last = dated.filter(({ value }) => value < 0)[top - 1];
     return (last ? dated.slice(0, dated.indexOf(last) + 1) : dated).map(
-      ({ row, value, held }) => ({
+      ({ row, day, value, held }) => ({
         row,
+        day,
         value,
         level: 'info',
         isUncovered: value < 0 && held < 0

@@ -50,18 +50,17 @@ interface IListRow {
 // What is in front of a row's name: its day, its level or its first letter.
 const Leading: FC<Omit<IListRow, 'largest'>> = (props) => {
   const { line, customProps } = props;
-  const { nameKey, dateKey, levelKey, withInitial } = customProps;
-  const { row, level } = line;
+  const { nameKey, levelKey, withInitial } = customProps;
+  const { row, day, level } = line;
 
-  if (dateKey) {
-    const day = dayjs(String(row[dateKey]));
+  if (day) {
     return (
       <Box className={styles.day}>
         <Text size="sm" fw={700} lh={1.1}>
-          {day.format('D')}
+          {dayjs(day).format('D')}
         </Text>
         <Text size="xs" c="dimmed" lh={1.1}>
-          {day.format('MMM')}
+          {dayjs(day).format('MMM')}
         </Text>
       </Box>
     );
@@ -91,15 +90,13 @@ const ListRow: FC<IListRow> = (props) => {
     hintKey,
     countKey,
     valueKey,
-    dateKey,
     withBar,
     changeKey,
     goodWhen,
     toKey,
     format
   } = customProps;
-  const { row, value, isUncovered } = line;
-  const day = dateKey && String(row[dateKey]);
+  const { row, value, day, isUncovered } = line;
   const hint = day
     ? getDayDistance(day)
     : hintKey && (row[hintKey] as string | undefined);
