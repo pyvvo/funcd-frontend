@@ -117,8 +117,7 @@ const HMDataGrid = <
         }}
         style={{
           '--data-grid-row-height': rem(rowHeight),
-          '--data-grid-max-rows': maxRows,
-          '--data-grid-rows': shownRows.length
+          '--data-grid-max-rows': maxRows
         }}>
         {/* The CSS turns the row height and `maxRows` into the grid's maximum
             height; without `maxRows` the grid shows every row. */}

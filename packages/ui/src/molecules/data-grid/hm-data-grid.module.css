@@ -19,7 +19,7 @@
   flex-direction: column;
   gap: 8px;
   max-block-size: 100%;
-  min-block-size: 0;
+  min-block-size: var(--grid-min-height, 0);
 }
 
 /* Without a scrollbar, the rows take its room; the container fades the edges. */

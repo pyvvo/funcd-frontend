@@ -18,6 +18,28 @@ const none: IScrollEdges = {
   lastRow: 0
 };
 
+// the fewest rows that a grid with `withFill="content"` shows
+const minRows = 5;
+
+/** The least height of the grid's card, then of the box with its filters: what is around the rows never shrinks, so a
+ * parent that is too low scrolls. */
+const setMinHeights = (element: HTMLElement, gridHeight: number) => {
+  let child = element.parentElement;
+  let height = gridHeight;
+  while (child?.parentElement?.matches('[data-fill="content"]')) {
+    const box: HTMLElement = child.parentElement;
+    const { rowGap, borderTopWidth, borderBottomWidth } = getComputedStyle(box);
+    const others = [...box.children].filter((other) => other !== child);
+    height = others.reduce(
+      (sum, other) =>
+        sum + (other as HTMLElement).offsetHeight + (parseFloat(rowGap) || 0),
+      height + parseFloat(borderTopWidth) + parseFloat(borderBottomWidth)
+    );
+    box.style.setProperty('--grid-min-height', `${height}px`);
+    child = box;
+  }
+};
+
 /** What a grid that scrolls hides, on each side: it follows its scroll, its size and its rows. */
 export default function useScrollEdges(rowCount: number, rowHeight: number) {
   const ref = useRef<DataGridHandle>(null);
@@ -26,11 +48,13 @@ export default function useScrollEdges(rowCount: number, rowHeight: number) {
   const measure = useCallback(() => {
     const element = ref.current?.element;
     if (!element) return;
-    const { scrollTop, scrollLeft, clientHeight, clientWidth } = element;
     // a row is no box of its own: its cells are
     const header =
       element.querySelector<HTMLElement>('.rdg-header-row > .rdg-cell')
         ?.offsetHeight ?? 0;
+    // before the grid's own height is read, which this can change
+    setMinHeights(element, header + Math.min(rowCount, minRows) * rowHeight);
+    const { scrollTop, scrollLeft, clientHeight, clientWidth } = element;
     // the thumb follows each pixel, without drawing the grid again
     const place = element.parentElement?.style;
     const { scrollHeight } = element;

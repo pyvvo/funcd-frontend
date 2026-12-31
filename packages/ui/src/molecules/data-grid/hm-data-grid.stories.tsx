@@ -414,6 +414,49 @@ export const FillContentWithFewRows: Story = {
   }
 };
 
+// A parent that is too low: the grid keeps five rows and its footer, and the
+// parent scrolls.
+export const FillContentInALowParent: Story = {
+  render: () => (
+    <Box
+      h={200}
+      data-testid="parent"
+      style={{ display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
+      <HMDG
+        withFill="content"
+        scrollbar="over"
+        rowKeyGetter={(row) => row.id}
+        columns={columns}
+        rows={manyRows}
+        footer={(rows, { lastRow }) => (
+          <Text size="sm" data-testid="place">
+            {lastRow} of {rows.length}
+          </Text>
+        )}
+      />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const parent = canvas.getByTestId('parent');
+    await waitFor(
+      async () => {
+        await expect(canvas.getByTestId('place')).toHaveTextContent(
+          `5 of ${manyRows.length}`
+        );
+      },
+      { timeout: 5000 }
+    );
+    await expect(parent.scrollHeight).toBeGreaterThan(parent.clientHeight);
+    // the footer is under the rows, not over them
+    await expect(
+      canvas.getByTestId('place').getBoundingClientRect().top
+    ).toBeGreaterThanOrEqual(
+      canvas.getByRole('grid').getBoundingClientRect().bottom
+    );
+  }
+};
+
 export const Empty: Story = {
   render: () => (
     <HMDG rowKeyGetter={(row) => row.id} columns={columns} rows={[]} />
