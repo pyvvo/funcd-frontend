@@ -45,8 +45,9 @@
 /* In a content that scrolls inside, the bar is out of what scrolls. */
 :global([data-content-scroll]) {
   @mixin larger-than $mantine-breakpoint-sm {
-    :global(main):has(.withBar) {
+    :global([data-scroll-content]):has(.withBar) {
       overflow: hidden;
+      scrollbar-gutter: auto;
       padding-inline-end: 0;
     }
 
@@ -57,22 +58,16 @@
       min-height: 0;
     }
 
-    /* as wide as the content, beside its scrollbar */
+    /* as wide as the content */
     .bar {
       position: static;
-      overflow-y: hidden;
       flex-shrink: 0;
-      scrollbar-gutter: stable;
-      padding-inline-end: 6px;
+      padding-inline-end: 18px;
       padding-block-end: 2px;
     }
 
     .scroll {
       flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      scrollbar-gutter: stable;
-      padding-inline-end: 6px;
     }
 
     /* A page that holds in the height, and what is around it, down to its grid. A page that is too high still
@@ -90,6 +85,17 @@
       & > .body > .main {
         min-height: 0;
       }
+    }
+  }
+}
+
+/* as wide as the content, beside its scrollbar */
+:global([data-content-scroll][data-content-scrollbar='beside']) {
+  @mixin larger-than $mantine-breakpoint-sm {
+    .bar {
+      overflow-y: hidden;
+      scrollbar-gutter: stable;
+      padding-inline-end: 6px;
     }
   }
 }

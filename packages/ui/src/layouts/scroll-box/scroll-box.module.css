@@ -1,0 +1,63 @@
+.thumb {
+  display: none;
+}
+
+:global([data-content-scroll]) {
+  @mixin larger-than $mantine-breakpoint-sm {
+    .box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .content {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      /* the same margin as on the other side; the thin scrollbar is in it */
+      padding-inline-end: 18px;
+    }
+  }
+}
+
+/* The room of the scrollbar is kept on a page that is too short to have one, so nothing moves from one page to
+   another. */
+:global([data-content-scroll][data-content-scrollbar='beside']) {
+  @mixin larger-than $mantine-breakpoint-sm {
+    .content {
+      scrollbar-gutter: stable;
+      padding-inline-end: 6px;
+    }
+  }
+}
+
+/* Without a column for it, the content fades where there is more to see. A mask, as the page's background is the
+   app's. */
+:global([data-content-scroll]:not([data-content-scrollbar='beside'])) {
+  @mixin larger-than $mantine-breakpoint-sm {
+    .content {
+      scrollbar-width: none;
+      mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        black var(--scroll-fade-top, 0),
+        black calc(100% - var(--scroll-fade-bottom, 0px)),
+        transparent
+      );
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+  }
+}
+
+:global([data-content-scroll][data-content-scrollbar='over']) {
+  @mixin larger-than $mantine-breakpoint-sm {
+    .box[data-scrolls] > .thumb {
+      display: block;
+    }
+  }
+}

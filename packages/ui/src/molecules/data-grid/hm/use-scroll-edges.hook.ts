@@ -58,9 +58,9 @@ export default function useScrollEdges(rowCount: number, rowHeight: number) {
     // the thumb follows each pixel, without drawing the grid again
     const place = element.parentElement?.style;
     const { scrollHeight } = element;
-    place?.setProperty('--grid-header-height', `${header}px`);
-    place?.setProperty('--grid-thumb-top', `${scrollTop / scrollHeight}`);
-    place?.setProperty('--grid-thumb-size', `${clientHeight / scrollHeight}`);
+    place?.setProperty('--scroll-track-top', `${header}px`);
+    place?.setProperty('--scroll-thumb-top', `${scrollTop / scrollHeight}`);
+    place?.setProperty('--scroll-thumb-size', `${clientHeight / scrollHeight}`);
     const lastRow = Math.min(
       rowCount,
       // a row is whole to the pixel

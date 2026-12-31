@@ -76,7 +76,7 @@
   }
 
   .above {
-    top: var(--grid-header-height, 44px);
+    top: var(--scroll-track-top, 44px);
     background: linear-gradient(var(--fade), transparent);
   }
 

@@ -19,8 +19,8 @@
   padding-inline: 18px;
 }
 
-/* The content is as high as what the header leaves of the screen, and scrolls inside. The room of its scrollbar is
-   kept on a page that is too short to have one, so nothing moves from one page to another. */
+/* The content is as high as what the header leaves of the screen, and scrolls inside, in its
+   ScrollBox. */
 .root[data-content-scroll] {
   @mixin larger-than $mantine-breakpoint-sm {
     height: 100dvh;
@@ -37,9 +37,7 @@
 
     .main {
       height: 100dvh;
-      overflow-y: auto;
-      scrollbar-gutter: stable;
-      padding-inline-end: 6px;
+      padding-inline-end: 0;
     }
 
     .mainParent[data-under-header] .main {

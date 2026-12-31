@@ -1,5 +1,6 @@
 import { Box, BoxProps, rem, SimpleGrid } from '@mantine/core';
 import { FC, ReactNode, useEffect, useRef } from 'react';
+import { ScrollBox } from '../scroll-box';
 import styles from './content-layout.module.css';
 
 interface IContentLayout extends BoxProps {
@@ -77,11 +78,11 @@ const ContentLayout: FC<IContentLayout> = (props) => {
   return (
     <Box className={styles.withBar}>
       <Box className={styles.bar}>{bar}</Box>
-      <Box ref={ref} className={styles.scroll}>
+      <ScrollBox contentRef={ref} className={styles.scroll}>
         <Box className={styles.root} mod={{ fill: withFill }} {...rest}>
           {content}
         </Box>
-      </Box>
+      </ScrollBox>
     </Box>
   );
 };

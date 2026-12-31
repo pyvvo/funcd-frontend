@@ -372,10 +372,10 @@ export const FillContent: Story = {
     const grid = canvas.getByRole('grid');
     const thumbTop = () =>
       canvas
-        .getByTestId('grid-scrollbar')
+        .getByTestId('scroll-thumb')
         .firstElementChild!.getBoundingClientRect().top;
     const place = () => parseInt(canvas.getByTestId('place').textContent!, 10);
-    await canvas.findByTestId('grid-scrollbar', {}, { timeout: 5000 });
+    await canvas.findByTestId('scroll-thumb', {}, { timeout: 5000 });
     const start = { thumb: thumbTop(), place: place() };
     // the rows keep all the width
     await expect(grid.clientWidth).toBe(grid.offsetWidth);
@@ -410,7 +410,7 @@ export const FillContentWithFewRows: Story = {
     const grid = canvas.getByRole('grid');
     await expect(grid.scrollHeight).toBe(grid.clientHeight);
     await expect(grid.clientHeight).toBeLessThan(250);
-    await expect(canvas.queryByTestId('grid-scrollbar')).toBeNull();
+    await expect(canvas.queryByTestId('scroll-thumb')).toBeNull();
   }
 };
 
