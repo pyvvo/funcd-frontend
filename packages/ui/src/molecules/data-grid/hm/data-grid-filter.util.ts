@@ -11,6 +11,7 @@ import { get } from 'react-hook-form';
 
 type FilterType = FieldMeta<JSONData, InputType> & {
   rowKey?: string | string[];
+  isSecondary?: boolean;
 };
 
 const isEmptyValue = (value: unknown) =>
@@ -101,7 +102,7 @@ export const getFilteredRows = <TRow extends JSONData>(
   );
 };
 
-/** The fields as the bar draws them: a select without choices offers its column's values, and a text is a search */
+/** The fields as the bar draws them: a select without choices offers its column's values and keeps all of them at first, and a text is a search */
 export const getFilterFields = (
   rows: JSONData[],
   filters: FilterType[],
@@ -115,15 +116,17 @@ export const getFilterFields = (
         customProps: { leftSection: icon, clearable: true, ...customProps }
       };
     }
-    if (
-      (type === 'select' || type === 'multi-select') &&
-      !filter.customProps?.data
-    ) {
+    if (type === 'select' || type === 'multi-select') {
       const keys = getRowKeys(filter);
-      const data = [
-        ...new Set(rows.flatMap((row) => getCells(row, keys)).map(String))
-      ].sort((left, right) => left.localeCompare(right));
-      return { ...filter, customProps: { ...customProps, data } };
+      const data =
+        customProps?.data ??
+        [
+          ...new Set(rows.flatMap((row) => getCells(row, keys)).map(String))
+        ].sort((left, right) => left.localeCompare(right));
+      return {
+        ...filter,
+        customProps: { placeholder: 'All', ...customProps, data }
+      };
     }
     return filter;
   }) as FilterType[];

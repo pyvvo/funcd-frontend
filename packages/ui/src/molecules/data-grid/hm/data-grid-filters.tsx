@@ -1,9 +1,9 @@
 import { IReactiveFieldMeta, ReactiveForm } from '@/reactive-form';
 import { FormProps, JSONData } from '@/types';
-import { Box, Button, useMantineTheme } from '@mantine/core';
-import { useDisclosure, useMediaQuery } from '@mantine/hooks';
+import { Box, Button, Popover, useMantineTheme } from '@mantine/core';
+import { useClickOutside, useDisclosure, useMediaQuery } from '@mantine/hooks';
 import { IconAdjustmentsHorizontal, IconSearch } from '@tabler/icons-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import BottomDrawer from '../../avatar-menu/bottom-drawer';
 import { countActiveFilters, getFilterFields } from './data-grid-filter.util';
 import styles from './data-grid-filters.module.css';
@@ -18,8 +18,12 @@ interface IDataGridFiltersBar<
   rows: TRow[];
 }
 
-// The grid's search and filters: side by side on a wide screen. On a phone the
-// search stays, and one button opens the others in a drawer from the bottom.
+const toMeta = (fields: unknown[]) =>
+  [{ name: 'filters', fields }] as IReactiveFieldMeta<JSONData>[];
+
+// The grid's search and filters. The most useful ones show, and a button holds
+// those that are secondary, in a popover on a wide screen. On a phone the search
+// alone shows, and the button opens the others in a drawer.
 const DataGridFilters = <
   TRow extends Record<string, any>,
   TFilterValues extends JSONData
@@ -35,7 +39,9 @@ const DataGridFilters = <
     undefined,
     { getInitialValueInEffect: false }
   );
-  const [opened, { open, close }] = useDisclosure(false);
+  const [opened, { toggle, close }] = useDisclosure(false);
+  const [button, setButton] = useState<HTMLElement | null>(null);
+  const [panel, setPanel] = useState<HTMLElement | null>(null);
   const values = useFilterValues(filters);
   const fields = useMemo(
     () =>
@@ -46,52 +52,83 @@ const DataGridFilters = <
       ),
     [rows, meta]
   );
-  const [all, searches, others] = useMemo(
-    () =>
-      [
-        fields,
-        fields.filter(({ type }) => type === 'text'),
-        fields.filter(({ type }) => type !== 'text')
-      ].map(
-        (kept) =>
-          [{ name: 'filters', fields: kept }] as IReactiveFieldMeta<JSONData>[]
-      ),
-    [fields]
+  const [shown, others] = useMemo(() => {
+    const isShown = ({ type, isSecondary }: (typeof fields)[number]) =>
+      isLaptop ? !isSecondary : type === 'text';
+    return [
+      fields.filter((field) => isShown(field)),
+      fields.filter((field) => !isShown(field))
+    ];
+  }, [fields, isLaptop]);
+  const shownMeta = useMemo(() => toMeta(shown), [shown]);
+  const othersMeta = useMemo(() => toMeta(others), [others]);
+
+  // A choice of a field in the popover opens in a portal of its own.
+  useClickOutside(
+    (event) => {
+      const target = event.target as HTMLElement;
+      if (isLaptop && !target.closest('[data-portal]')) close();
+    },
+    null,
+    [button, panel]
+  );
+
+  const active = countActiveFilters(
+    others,
+    values,
+    form.formState.defaultValues
+  );
+  const more = others.length > 0 && (
+    <Button
+      ref={setButton}
+      className={styles.more}
+      variant={active > 0 ? 'filled' : 'light'}
+      leftSection={<IconAdjustmentsHorizontal size={16} />}
+      aria-expanded={opened}
+      onClick={toggle}>
+      {active > 0 ? `Filters (${active})` : 'Filters'}
+    </Button>
+  );
+  const otherFields = (
+    <Box className={styles.root} px="sm" pb="sm">
+      <ReactiveForm meta={othersMeta} form={form} />
+    </Box>
   );
 
   if (isLaptop) {
     return (
-      <Box className={styles.root} data-testid="grid-filters">
-        <ReactiveForm meta={all} form={form} layout="row" />
+      <Box
+        className={`${styles.root} ${styles.line}`}
+        data-testid="grid-filters">
+        <ReactiveForm meta={shownMeta} form={form} layout="row" />
+        {more && (
+          <Popover
+            opened={opened}
+            onDismiss={close}
+            closeOnClickOutside={false}
+            position="bottom-end"
+            radius="lg"
+            shadow="md">
+            <Popover.Target>{more}</Popover.Target>
+            <Popover.Dropdown ref={setPanel} miw={280}>
+              {otherFields}
+            </Popover.Dropdown>
+          </Popover>
+        )}
       </Box>
     );
   }
-
-  const count = countActiveFilters(
-    others[0].fields as never[],
-    values,
-    form.formState.defaultValues
-  );
 
   return (
     <Box
       className={`${styles.root} ${styles.phone}`}
       data-testid="grid-filters">
       <Box className={styles.search}>
-        <ReactiveForm meta={searches} form={form} />
+        <ReactiveForm meta={shownMeta} form={form} />
       </Box>
-      {others[0].fields.length > 0 && (
-        <Button
-          variant={count > 0 ? 'filled' : 'elevated'}
-          leftSection={<IconAdjustmentsHorizontal size={16} />}
-          onClick={open}>
-          {count > 0 ? `Filters (${count})` : 'Filters'}
-        </Button>
-      )}
+      {more}
       <BottomDrawer opened={opened} onClose={close} title="Filters">
-        <Box className={styles.root} px="sm" pb="sm">
-          <ReactiveForm meta={others} form={form} />
-        </Box>
+        {otherFields}
       </BottomDrawer>
     </Box>
   );

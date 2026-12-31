@@ -426,6 +426,7 @@ const paymentFilters: IDataGridFilters<IPayment, PaymentFilters>['meta'] = [
         type: 'select',
         fieldKey: 'state',
         label: 'State',
+        isSecondary: true,
         customProps: {
           data: [
             { value: 'paid', label: 'Paid' },
@@ -438,6 +439,7 @@ const paymentFilters: IDataGridFilters<IPayment, PaymentFilters>['meta'] = [
         fieldKey: 'period',
         label: 'Period',
         rowKey: 'paidOn',
+        isSecondary: true,
         customProps: { presets: ['1M', '1Y', 'all'] }
       }
     ]
@@ -522,6 +524,13 @@ export const Filters: Story = {
     await expectKept(2, '60.90');
     await userEvent.click(canvas.getByText('Early April'));
     await expectKept(1, '21.90');
+    await userEvent.click(canvas.getByRole('button', { name: 'Filters (1)' }));
+    await userEvent.click(await body.findByTestId('state'));
+    await userEvent.click(await body.findByRole('option', { name: 'Paid' }));
+    await expectKept(0, '0.00');
+    await expect(
+      canvas.getByRole('button', { name: 'Filters (2)' })
+    ).toHaveAttribute('aria-expanded', 'true');
   }
 };
 

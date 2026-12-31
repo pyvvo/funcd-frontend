@@ -6,11 +6,27 @@
     border-radius: var(--mantine-grid-border-radius);
   }
 
+  /* A field keeps its width when a cross appears in it. */
+  :global(.mantine-Input-input) {
+    width: 0;
+    min-width: 100%;
+  }
+
   /* inside the control's own padding */
   :global(.mantine-SegmentedControl-indicator),
   :global(.mantine-SegmentedControl-label) {
     border-radius: calc(var(--mantine-grid-border-radius) - 4px);
   }
+}
+
+.line {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--mantine-spacing-md);
+}
+
+.more {
+  flex-shrink: 0;
 }
 
 /* On a phone the search takes the line, beside the button of the others. */

@@ -116,6 +116,8 @@ export type DataGridFilterType<
 > = FieldMeta<TFilterValues, InputType> & {
   /** The column that the value is compared with, `fieldKey` by default: a text may search in several */
   rowKey?: NestedKeyOf<TRow> | NestedKeyOf<TRow>[];
+  /** Behind the bar's Filters button, for a filter that is seldom used */
+  isSecondary?: boolean;
 };
 
 export interface IDataGridFilters<

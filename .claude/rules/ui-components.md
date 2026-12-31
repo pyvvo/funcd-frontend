@@ -61,6 +61,10 @@ paths:
 - Do not use Tailwind classes in component code. Tailwind is loaded only in Storybook (`src/theme.css`), and only some stories use it.
 - Icons: named imports from `@tabler/icons-react` (`IconPencil`), usually with `size={18}`. Dates: `dayjs`.
 
+## Filters
+
+- A bar of filters holds on one line, above what it filters. Show the most used ones and put the rest behind the "Filters" button: in `HMDataGrid`'s `filters`, mark them `isSecondary`. This is a design choice of the page: the code does not enforce it.
+
 ## Unused or legacy parts
 
 Check with the user before building on these:

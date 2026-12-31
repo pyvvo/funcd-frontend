@@ -12,8 +12,15 @@ import { getMantineError, keepEnterInDropdown } from '../utils';
 const ReactiveSelect: FC<IReactiveField<SelectCustomProps>> = (props) => {
   const { form, fieldKey, label, options, error, customProps } = props;
 
-  const { size, disabled, hidden, handleChange, onDropdownOpen, data } =
-    customProps;
+  const {
+    size,
+    placeholder = 'Pick value',
+    disabled,
+    hidden,
+    handleChange,
+    onDropdownOpen,
+    data
+  } = customProps;
 
   type CustomProps = typeof customProps;
   type HandleChangeParams = Parameters<
@@ -24,7 +31,7 @@ const ReactiveSelect: FC<IReactiveField<SelectCustomProps>> = (props) => {
     id: fieldKey,
     'data-testid': fieldKey,
     label,
-    placeholder: 'Pick value',
+    placeholder,
     // 'aria-describedby': helperId,
     size,
     disabled,
