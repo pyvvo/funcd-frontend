@@ -14,6 +14,7 @@ const LayoutGridItem: FC<ILayoutGridItem> = (props) => {
   const { layout, offset = 0, children } = props;
   const { w, h, minRows, maxRows, maxWidth } = layout;
   const isAutoHeight = h === undefined;
+  const isContentHeight = h === 'content';
 
   // In a narrow dashboard every chart takes the full width, so the charts stack
   // in one column, by row then column. The CSS turns the rows into heights;
@@ -25,9 +26,12 @@ const LayoutGridItem: FC<ILayoutGridItem> = (props) => {
       className={styles.root}>
       <Box
         className={styles.chart}
-        mod={{ 'auto-height': isAutoHeight }}
+        mod={{
+          'auto-height': isAutoHeight,
+          'content-height': isContentHeight
+        }}
         style={{
-          '--chart-rows': h,
+          '--chart-rows': isContentHeight ? undefined : h,
           '--chart-min-rows': isAutoHeight ? minRows : undefined,
           '--chart-max-rows': isAutoHeight ? maxRows : undefined,
           '--chart-max-width': maxWidth ? rem(maxWidth) : undefined

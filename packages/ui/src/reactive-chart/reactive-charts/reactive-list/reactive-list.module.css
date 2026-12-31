@@ -1,0 +1,47 @@
+/* A narrow list keeps the sign of a row that is not covered alone. */
+.list {
+  container-type: inline-size;
+}
+
+.link {
+  display: block;
+  margin-inline: calc(var(--mantine-spacing-xs) * -1);
+  padding: 4px var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-md);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    background-color: light-dark(
+      var(--mantine-color-gray-0),
+      var(--mantine-color-dark-6)
+    );
+  }
+}
+
+/* The day of a row, as a leaf of a calendar. */
+.day {
+  flex-shrink: 0;
+  width: 40px;
+  padding-block: 4px;
+  border-radius: var(--mantine-radius-md);
+  background-color: light-dark(
+    var(--mantine-color-gray-1),
+    var(--mantine-color-dark-5)
+  );
+  text-align: center;
+}
+
+.uncovered {
+  flex-shrink: 0;
+
+  @container (max-width: 340px) {
+    :global(.mantine-Badge-label) {
+      display: none;
+    }
+
+    :global(.mantine-Badge-section) {
+      margin: 0;
+    }
+  }
+}

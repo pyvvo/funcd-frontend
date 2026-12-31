@@ -6,7 +6,9 @@ import {
   ReactiveBarChart,
   ReactiveCard,
   ReactiveLineChart,
-  ReactivePieChart
+  ReactiveList,
+  ReactivePieChart,
+  ReactiveSplit
 } from '@/reactive-chart';
 import { JSONData } from '@/types';
 import { Flex, JsonInput } from '@mantine/core';
@@ -24,6 +26,8 @@ ChartBuilder.defineWidget({ name: 'bar', component: ReactiveBarChart });
 ChartBuilder.defineWidget({ name: 'line', component: ReactiveLineChart });
 ChartBuilder.defineWidget({ name: 'pie', component: ReactivePieChart });
 ChartBuilder.defineWidget({ name: 'card', component: ReactiveCard });
+ChartBuilder.defineWidget({ name: 'list', component: ReactiveList });
+ChartBuilder.defineWidget({ name: 'split', component: ReactiveSplit });
 
 type ReactiveDashboardChildren = ReactElement<IReactiveDashboard<JSONData>>;
 

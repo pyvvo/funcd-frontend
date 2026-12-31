@@ -35,6 +35,34 @@ export type CardCustomProps<TRow extends JSONData = JSONData> = {
     | ((input: ICardContext<TRow> & { value: CardValueType }) => string);
   /** Text under the value, or a callback that gives it */
   hint?: string | ((ctx: ICardContext<TRow>) => string | undefined);
+  /**
+   * How much the value moved, at a row key: it takes the hint's place, in green
+   * for good news and in orange otherwise
+   */
+  change?: {
+    key: NestedKeyOf<TRow>;
+    /** Written after it, such as `than last month` */
+    label?: string;
+    /** Which way is good news, `up` by default */
+    goodWhen?: 'up' | 'down';
+  };
+  /**
+   * A row key that is true, or holds what the value supposes, while the value
+   * is a forecast: a badge says so, and its tooltip gives the text
+   */
+  forecastKey?: NestedKeyOf<TRow>;
+  /**
+   * What the value becomes once the rows at another `dataKey` have come, the
+   * amounts below zero going out: it takes the hint's place, and says in red
+   * what is missing on the way when the value goes below zero
+   */
+  outlook?: {
+    dataKey: string;
+    dateKey: string;
+    valueKey: string;
+    /** Written after what stays, such as `after upcoming bills` */
+    label: string;
+  };
   /** Theme color of the icon */
   color?: MantineColor;
   /** Icon on the right of the title; a callback-free meta can be saved */

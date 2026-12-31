@@ -16,8 +16,11 @@ export interface IChartLayout {
   y: number;
   /** Width in columns, from 1 to 12 */
   w: number;
-  /** Height in rows; leave it out for a height that follows the width */
-  h?: number;
+  /**
+   * Height in rows, or `content` for the height of what it holds, which suits
+   * a list; leave it out for a height that follows the width
+   */
+  h?: number | 'content';
   /** Minimum height in rows, ignored when `h` is set */
   minRows?: number;
   /** Maximum height in rows, ignored when `h` is set */
@@ -43,7 +46,7 @@ interface IPartialReactiveChart<
   dataKey: TDataKey;
   /** ECharts option merged last; plain values only, so the meta can be saved */
   options?: ECOption;
-  /** Chart type => "bar", "line", "pie" */
+  /** Chart type => "bar", "line", "pie", "card", "list"... */
   type: TChartType;
 }
 

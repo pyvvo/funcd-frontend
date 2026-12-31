@@ -6,4 +6,6 @@ export interface IConditionalChartProp<TRow extends JSONData> {
   line: { customProps: IChartCustomProps<TRow>['line'] };
   pie: { customProps: IChartCustomProps<TRow>['pie'] };
   card: { customProps: IChartCustomProps<TRow>['card'] };
+  split: { customProps: IChartCustomProps<TRow>['split'] };
+  list: { customProps: IChartCustomProps<TRow>['list'] };
 }

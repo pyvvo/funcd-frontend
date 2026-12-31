@@ -1,15 +1,23 @@
 import { StatCard } from '@/molecules';
 import { FormProps, JSONData } from '@/types';
-import { Box } from '@mantine/core';
-import { FC, useMemo } from 'react';
+import { Badge, Box, Group, Text, Tooltip } from '@mantine/core';
+import {
+  IconAlertTriangle,
+  IconCircleCheck,
+  IconCrystalBall
+} from '@tabler/icons-react';
+import { getValuePath } from '@/utils';
+import { FC, ReactNode, useMemo } from 'react';
 import { useWatch } from 'react-hook-form';
 import { IReactiveChart } from '../types';
 import {
   ChartContainer,
   getChartNumber,
   getFormatError,
+  getRunningFunds,
   getValueFormatter,
-  useChartRows
+  useChartRows,
+  ValueChange
 } from '../utils';
 import styles from './reactive-card.module.css';
 import { CardCustomProps, CardValueType, ICardContext } from './types';
@@ -50,6 +58,41 @@ const formatValue = (
   return getValueFormatter(format)(value);
 };
 
+interface IOutlook {
+  value: CardValueType;
+  outlook: NonNullable<CardCustomProps['outlook']>;
+  data: JSONData;
+  format?: Intl.NumberFormatOptions;
+}
+
+// What the value becomes: its lowest when it goes below zero on the way, else
+// what stays at the end.
+const Outlook: FC<IOutlook> = (props) => {
+  const { value, outlook, data, format } = props;
+  const { dataKey, label } = outlook;
+  const rows: unknown = getValuePath(dataKey.split('.'), data);
+  const lines = getRunningFunds(
+    getChartNumber(value),
+    Array.isArray(rows) ? (rows as JSONData[]) : [],
+    outlook
+  );
+  const lowest = Math.min(...lines.map(({ held }) => held));
+  const isShort = lowest < 0;
+  const Icon = isShort ? IconAlertTriangle : IconCircleCheck;
+  const write = getValueFormatter(format);
+
+  return (
+    <Group component="span" gap={4} wrap="nowrap" c={isShort ? 'red' : 'green'}>
+      <Icon size={14} />
+      <Text span size="xs">
+        {isShort
+          ? `${write(-lowest)} missing`
+          : `${write(lines[lines.length - 1]?.held ?? value)} ${label}`}
+      </Text>
+    </Group>
+  );
+};
+
 const CardBody: FC<ICardBody> = (props) => {
   const {
     chartKey,
@@ -60,7 +103,18 @@ const CardBody: FC<ICardBody> = (props) => {
     filters,
     customProps
   } = props;
-  const { hidden, value, format, hint, color, icon, renderCard } = customProps;
+  const {
+    hidden,
+    value,
+    format,
+    hint,
+    change,
+    forecastKey,
+    outlook,
+    color,
+    icon,
+    renderCard
+  } = customProps;
   const { rows, flatRows } = useChartRows({ data, dataKey });
   const ctx = useMemo<ICardContext>(
     () => ({ rows, data, filters, loading }),
@@ -112,12 +166,59 @@ const CardBody: FC<ICardBody> = (props) => {
     );
   }
 
+  const forecast = (forecastKey && flatRows[0]?.[forecastKey]) as
+    | string
+    | boolean
+    | undefined;
+  const upcoming: unknown =
+    outlook && getValuePath(outlook.dataKey.split('.'), data);
+  let line: ReactNode = shown.hint;
+  if (outlook && Array.isArray(upcoming) && upcoming.length > 0) {
+    line = (
+      <Outlook
+        value={shown.value}
+        outlook={outlook}
+        data={data}
+        format={formatOptions}
+      />
+    );
+  } else if (change && getChartNumber(flatRows[0]?.[change.key])) {
+    line = (
+      <ValueChange
+        change={flatRows[0][change.key]}
+        goodWhen={change.goodWhen}
+        label={change.label}
+        format={formatOptions}
+      />
+    );
+  }
+
   return (
     <Box className={styles.root} mod={{ hidden }} data-testid={chartKey}>
       <StatCard
         label={title}
         value={shown.formatted}
-        hint={shown.hint}
+        hint={line}
+        sign={
+          forecast ? (
+            <Tooltip
+              label={String(forecast)}
+              disabled={forecast === true}
+              events={{ hover: true, focus: true, touch: true }}>
+              <Badge
+                className={styles.forecast}
+                variant="outline"
+                color="gray"
+                size="sm"
+                tt="none"
+                tabIndex={0}
+                aria-label="Forecast"
+                leftSection={<IconCrystalBall size={12} />}>
+                Forecast
+              </Badge>
+            </Tooltip>
+          ) : undefined
+        }
         color={color}
         icon={icon}>
         {renderCard?.({

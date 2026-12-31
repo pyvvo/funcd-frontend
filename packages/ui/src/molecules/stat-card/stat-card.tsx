@@ -5,9 +5,11 @@ import styles from './stat-card.module.css';
 interface IStatCard {
   label: string;
   value: string;
-  hint?: string;
+  hint?: ReactNode;
   color?: MantineColor;
   icon?: ReactNode;
+  /** Shown on the left of the icon, such as a badge that says what the value is */
+  sign?: ReactNode;
   /** Drawn under the label instead of the value and the hint */
   children?: ReactNode;
 }
@@ -21,6 +23,7 @@ const StatCard: FC<IStatCard> = (props) => {
     hint,
     color = 'primary',
     icon,
+    sign,
     children,
     ...rest
   } = props;
@@ -31,11 +34,14 @@ const StatCard: FC<IStatCard> = (props) => {
         <Text c="dimmed" fw={700} size="xs" tt="uppercase">
           {label}
         </Text>
-        {icon && (
-          <ThemeIcon variant="light" color={color} size="md" radius="md">
-            {icon}
-          </ThemeIcon>
-        )}
+        <Group gap="xs" wrap="nowrap">
+          {sign}
+          {icon && (
+            <ThemeIcon variant="light" color={color} size="md" radius="md">
+              {icon}
+            </ThemeIcon>
+          )}
+        </Group>
       </Group>
       {children ?? (
         <>
@@ -43,7 +49,7 @@ const StatCard: FC<IStatCard> = (props) => {
             {value}
           </Text>
           {hint && (
-            <Text c="dimmed" size="sm">
+            <Text component="div" c="dimmed" size="sm">
               {hint}
             </Text>
           )}

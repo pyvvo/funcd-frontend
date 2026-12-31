@@ -1,5 +1,6 @@
 /* The card fills its place in the dashboard's grid, so cards of one row line up with each other and with the charts. */
 .root {
+  container-type: inline-size;
   height: 100%;
 
   & > * {
@@ -8,5 +9,21 @@
 
   &[data-hidden] {
     display: none;
+  }
+}
+
+/* A value that is no fact yet. A narrow card keeps the sign alone. */
+.forecast {
+  flex-shrink: 0;
+  border-style: dashed;
+
+  @container (max-width: 250px) {
+    :global(.mantine-Badge-label) {
+      display: none;
+    }
+
+    :global(.mantine-Badge-section) {
+      margin: 0;
+    }
   }
 }
