@@ -45,14 +45,44 @@
   flex-shrink: 0;
 }
 
-/* On a phone the search takes the line, beside the button of the others. */
-.phone {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--mantine-spacing-xs);
+/* Never more than one line: the fields give up their width first, then a period's own button. */
+.line > :first-child {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+
+  & > * {
+    flex-shrink: 1000;
+    width: 200px;
+    min-width: 110px;
+  }
+
+  & > :has(:global(.mantine-SegmentedControl-root)) {
+    flex-shrink: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  :global(.mantine-Group-root) {
+    flex-wrap: nowrap;
+  }
+
+  :global(.mantine-SegmentedControl-root) {
+    flex-shrink: 0;
+  }
+
+  :global(.mantine-Button-root) {
+    min-width: 0;
+  }
 }
 
-.search {
+/* In a narrow slot the search takes the line, beside the button of the others. */
+.narrow > :first-child {
   flex: 1;
   min-width: 0;
+
+  & > * {
+    flex: 1;
+    min-width: 0;
+  }
 }

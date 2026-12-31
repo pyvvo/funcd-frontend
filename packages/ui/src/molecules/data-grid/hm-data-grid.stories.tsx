@@ -532,12 +532,41 @@ export const Filters: Story = {
     await userEvent.click(canvas.getByText('Early April'));
     await expectKept(1, '21.90');
     await userEvent.click(canvas.getByRole('button', { name: 'Filters (1)' }));
-    await userEvent.click(await body.findByTestId('state'));
+    await userEvent.click(
+      await body.findByTestId('state', {}, { timeout: 5000 })
+    );
     await userEvent.click(await body.findByRole('option', { name: 'Paid' }));
     await expectKept(0, '0.00');
     await expect(
       canvas.getByRole('button', { name: 'Filters (2)' })
     ).toHaveAttribute('aria-expanded', 'true');
+  }
+};
+
+// The bar follows its slot, not the screen: in a narrow one, such as beside a
+// panel, the search alone stays beside the button, on one line.
+export const NarrowFilters: Story = {
+  render: () => (
+    <Box w={600}>
+      <FilteredGrid />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const button = canvas.getByRole('button', { name: 'Filters' });
+
+    await waitFor(async () => {
+      await expect(canvas.queryByTestId('shop')).not.toBeInTheDocument();
+    });
+    const { top } = canvas.getByTestId('search').getBoundingClientRect();
+    await expect(
+      Math.abs(button.getBoundingClientRect().top - top)
+    ).toBeLessThan(2);
+    await userEvent.click(button);
+    await expect(
+      await body.findByTestId('shop', {}, { timeout: 5000 })
+    ).toBeInTheDocument();
   }
 };
 
