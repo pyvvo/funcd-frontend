@@ -61,6 +61,11 @@ paths:
 - Do not use Tailwind classes in component code. Tailwind is loaded only in Storybook (`src/theme.css`), and only some stories use it.
 - Icons: named imports from `@tabler/icons-react` (`IconPencil`), usually with `size={18}`. Dates: `dayjs`.
 
+## Scrolling
+
+- A page has one scroll. In an `AppLayout` with `withContentScroll` it is the content's, under the `bar` of its `ContentLayout`, such as tabs; on a phone it is the window's.
+- A page whose table is the point gives the scroll to the table: `ContentLayout` with `withFill`, and `HMDataGrid` with `withFill="content"` and `scrollbar="over"`. The scrollbar is over the rows, the edges fade, and the footer says how far the reader is (`lastRow`).
+
 ## Filters
 
 - A bar of filters holds on one line, above what it filters. Show the most used ones and put the rest behind the "Filters" button: in `HMDataGrid`'s `filters`, mark them `isSecondary`. Which ones show is a design choice of the page. The bar follows its slot's width, not the screen's: its fields shrink, then the search alone stays beside the button.

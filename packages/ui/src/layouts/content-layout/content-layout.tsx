@@ -17,6 +17,9 @@ interface IContentLayout extends BoxProps {
   aside?: ReactNode;
   /** The narrowest a header item gets before the header wraps, in pixels */
   headerItemMinWidth?: number;
+  /** Holds in the height of an AppLayout with `withContentScroll`: a grid with
+   * `withFill="content"` scrolls inside, not the page. Not on a phone */
+  withFill?: boolean;
   children?: ReactNode;
 }
 
@@ -29,6 +32,7 @@ const ContentLayout: FC<IContentLayout> = (props) => {
     header,
     aside,
     headerItemMinWidth = 220,
+    withFill,
     children,
     ...rest
   } = props;
@@ -64,7 +68,7 @@ const ContentLayout: FC<IContentLayout> = (props) => {
 
   if (!bar) {
     return (
-      <Box className={styles.root} {...rest}>
+      <Box className={styles.root} mod={{ fill: withFill }} {...rest}>
         {content}
       </Box>
     );
@@ -74,7 +78,7 @@ const ContentLayout: FC<IContentLayout> = (props) => {
     <Box className={styles.withBar}>
       <Box className={styles.bar}>{bar}</Box>
       <Box ref={ref} className={styles.scroll}>
-        <Box className={styles.root} {...rest}>
+        <Box className={styles.root} mod={{ fill: withFill }} {...rest}>
           {content}
         </Box>
       </Box>

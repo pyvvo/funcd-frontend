@@ -202,8 +202,19 @@ export interface IHMDataGrid<
   /** Rows shown before the grid scrolls; without it the grid shows every row */
   maxRows?: number;
 
-  /** Takes its parent's height and scrolls inside it; the parent needs a height */
-  withFill?: boolean;
+  /**
+   * Takes its parent's height and scrolls inside it; the parent needs a height.
+   * With `content` it is no higher than its rows, and never lower than five of
+   * them, so that a parent that is too low scrolls instead
+   */
+  withFill?: boolean | 'content';
+
+  /**
+   * Where the grid's vertical scrollbar is: `beside` the rows, which gives it a
+   * column, the default; `over` them, thin, which takes no room; or `none`. The
+   * last two fade the edges where there is more to see
+   */
+  scrollbar?: 'beside' | 'over' | 'none';
 
   /** Search and filters above the rows, which the grid applies itself */
   filters?: IDataGridFilters<TRow, TFilterValues>;
@@ -212,8 +223,11 @@ export interface IHMDataGrid<
   action?: IDataGridAction;
 
   /** Shown in the card under the rows, for example a "Showing 1–4 of 12" bar;
-   * a function receives the rows that the filters keep */
-  footer?: ReactNode | ((rows: TRow[]) => ReactNode);
+   * a function receives the rows that the filters keep, and the number of the
+   * last one that shows whole, which follows the scroll */
+  footer?:
+    | ReactNode
+    | ((rows: TRow[], place: { lastRow: number }) => ReactNode);
 
   /** Shown above `emptyText` when there are no rows (an inbox by default) */
   emptyIcon?: ReactNode;

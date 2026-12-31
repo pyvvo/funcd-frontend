@@ -347,6 +347,73 @@ export const Fill: Story = {
   }
 };
 
+// One scroll for a page: the grid is no higher than its rows nor than its
+// parent, its scrollbar is over the rows, and the edges fade where there is
+// more to see. The footer says how far the reader is.
+export const FillContent: Story = {
+  render: () => (
+    <Box h={400} style={{ display: 'flex', flexDirection: 'column' }}>
+      <HMDG
+        withFill="content"
+        scrollbar="over"
+        rowKeyGetter={(row) => row.id}
+        columns={columns}
+        rows={manyRows}
+        footer={(rows, { lastRow }) => (
+          <Text size="sm" data-testid="place">
+            {lastRow} of {rows.length}
+          </Text>
+        )}
+      />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const grid = canvas.getByRole('grid');
+    const thumbTop = () =>
+      canvas
+        .getByTestId('grid-scrollbar')
+        .firstElementChild!.getBoundingClientRect().top;
+    const place = () => parseInt(canvas.getByTestId('place').textContent!, 10);
+    await canvas.findByTestId('grid-scrollbar', {}, { timeout: 5000 });
+    const start = { thumb: thumbTop(), place: place() };
+    // the rows keep all the width
+    await expect(grid.clientWidth).toBe(grid.offsetWidth);
+    await expect(start.place).toBeLessThan(manyRows.length);
+
+    grid.scrollTop = grid.scrollHeight;
+    await waitFor(
+      async () => {
+        await expect(place()).toBe(manyRows.length);
+      },
+      { timeout: 5000 }
+    );
+    await expect(thumbTop()).toBeGreaterThan(start.thumb);
+  }
+};
+
+// Few rows: the grid keeps their height, and nothing scrolls.
+export const FillContentWithFewRows: Story = {
+  render: () => (
+    <Box h={400} style={{ display: 'flex', flexDirection: 'column' }}>
+      <HMDG
+        withFill="content"
+        scrollbar="over"
+        rowKeyGetter={(row) => row.id}
+        columns={columns}
+        rows={manyRows.slice(0, 3)}
+      />
+    </Box>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const grid = canvas.getByRole('grid');
+    await expect(grid.scrollHeight).toBe(grid.clientHeight);
+    await expect(grid.clientHeight).toBeLessThan(250);
+    await expect(canvas.queryByTestId('grid-scrollbar')).toBeNull();
+  }
+};
+
 export const Empty: Story = {
   render: () => (
     <HMDG rowKeyGetter={(row) => row.id} columns={columns} rows={[]} />

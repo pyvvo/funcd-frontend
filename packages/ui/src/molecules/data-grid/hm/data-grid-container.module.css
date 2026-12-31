@@ -1,4 +1,5 @@
 .list {
+  position: relative;
   width: 100%;
 }
 
@@ -18,7 +19,7 @@
 
   /* `withFill`: the card takes its parent's height, and the grid the rest of
      the card once the selection header is placed. */
-  &[data-fill] {
+  &[data-fill='true'] {
     display: flex;
     flex-direction: column;
     block-size: 100%;
@@ -35,6 +36,68 @@
       flex: 1;
       min-block-size: 0;
     }
+  }
+
+  /* `withFill="content"`: as high as its rows, or as what its parent leaves, but never under five rows. */
+  &[data-fill='content'] {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    max-block-size: 100%;
+    margin-block: 0;
+
+    .list {
+      display: flex;
+      flex: 0 1 auto;
+      flex-direction: column;
+      min-block-size: 0;
+    }
+
+    .list > :global(.rdg) {
+      flex: 0 1 auto;
+      min-block-size: calc(
+        var(--rdg-header-row-height) + var(--data-grid-row-height) *
+          min(var(--data-grid-rows), 5)
+      );
+    }
+  }
+
+  /* Without a scrollbar, an edge fades where there is more to see. */
+  .edge {
+    position: absolute;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease;
+  }
+
+  .above,
+  .below {
+    inset-inline: 0;
+    height: 48px;
+  }
+
+  .above {
+    top: var(--grid-header-height, 44px);
+    background: linear-gradient(var(--fade), transparent);
+  }
+
+  .below {
+    bottom: 0;
+    background: linear-gradient(transparent, var(--fade));
+  }
+
+  .after {
+    inset-block: 0;
+    right: 0;
+    width: 32px;
+    background: linear-gradient(to right, transparent, var(--fade));
+  }
+
+  &[data-above] .above,
+  &[data-below] .below,
+  &[data-after] .after {
+    opacity: 1;
   }
 }
 

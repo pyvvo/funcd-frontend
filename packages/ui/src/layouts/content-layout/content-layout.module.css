@@ -74,5 +74,22 @@
       scrollbar-gutter: stable;
       padding-inline-end: 6px;
     }
+
+    /* A page that holds in the height, and what is around it, down to its grid. A page that is too high still
+       scrolls. */
+    .root[data-fill],
+    .root:has(.root[data-fill]) {
+      height: 100%;
+
+      & > .body {
+        flex: 1;
+        grid-template-rows: minmax(0, 1fr);
+        min-height: 0;
+      }
+
+      & > .body > .main {
+        min-height: 0;
+      }
+    }
   }
 }

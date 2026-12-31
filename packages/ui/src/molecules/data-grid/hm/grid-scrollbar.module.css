@@ -1,0 +1,43 @@
+/* Under the header, over the rows: only the thumb takes the pointer. */
+.track {
+  position: absolute;
+  top: calc(var(--grid-header-height, 44px) + 4px);
+  right: 2px;
+  bottom: 4px;
+  z-index: 3;
+  width: 14px;
+  pointer-events: none;
+}
+
+.thumb {
+  position: absolute;
+  top: calc(var(--grid-thumb-top, 0) * 100%);
+  right: 0;
+  width: 14px;
+  height: max(calc(var(--grid-thumb-size, 1) * 100%), 28px);
+  pointer-events: auto;
+  touch-action: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    right: 2px;
+    width: 5px;
+    border-radius: 5px;
+    background-color: light-dark(
+      var(--mantine-color-gray-5),
+      var(--mantine-color-dark-2)
+    );
+    opacity: 0.6;
+    transition:
+      width 120ms ease,
+      opacity 120ms ease;
+  }
+
+  &:hover::after,
+  &:active::after {
+    width: 8px;
+    opacity: 1;
+  }
+}

@@ -1,6 +1,6 @@
 /* The bar of filters sits above the card. With `withFill` it keeps its height,
    and the card takes the rest of the parent's. */
-.filtered[data-fill] {
+.filtered[data-fill='true'] {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -9,6 +9,29 @@
   .root {
     flex: 1;
     min-block-size: 0;
+  }
+}
+
+/* `withFill="content"`: no higher than its rows. */
+.filtered[data-fill='content'] {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  max-block-size: 100%;
+  min-block-size: 0;
+}
+
+/* Without a scrollbar, the rows take its room; the container fades the edges. */
+.root[data-no-scrollbar] {
+  --fade: light-dark(white, var(--mantine-color-dark-7));
+
+  :global(.rdg) {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 }
 
