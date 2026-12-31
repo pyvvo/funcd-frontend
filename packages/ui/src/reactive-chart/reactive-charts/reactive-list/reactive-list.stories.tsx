@@ -133,6 +133,40 @@ export const WithDay: Story = {
   }
 };
 
+// The same rows, whose days are dates, as some clients give them.
+export const WithDateObjects: Story = {
+  play: async ({ canvasElement }) => {
+    await expectInOrder(canvasElement, [
+      'Late refund',
+      '5 days late',
+      '+€380.00',
+      'Rent',
+      'Tomorrow',
+      'Tax',
+      'In 19 days',
+      'Not covered',
+      'Invoice 23',
+      '+€1,848.00'
+    ]);
+  },
+  args: {
+    meta: inGroup({
+      chartKey: 'list',
+      type: 'list',
+      dataKey: 'upcomingDates',
+      title: 'Upcoming',
+      layout,
+      customProps: {
+        nameKey: 'name',
+        dateKey: 'on',
+        valueKey: 'amount',
+        funds: { dataKey: 'account', valueKey: 'amount' },
+        format: euros
+      }
+    })
+  }
+};
+
 // What waits for the reader, the most serious first. A row with a path opens
 // it.
 export const WithLevel: Story = {

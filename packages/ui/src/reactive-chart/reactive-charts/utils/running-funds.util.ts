@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import { getChartNumber } from './chart-option.util';
 
 export interface IFundsKeys {
-  /** Row key of the day, as YYYY-MM-DD */
+  /** Row key of the day: a date, or a text as YYYY-MM-DD */
   dateKey: string;
   /** Row key of the amount: below zero for what goes out */
   valueKey: string;
@@ -11,6 +11,8 @@ export interface IFundsKeys {
 
 export interface IFundsLine {
   row: JSONData;
+  /** Its day, as YYYY-MM-DD */
+  day: string;
   value: number;
   /** Money that should have come in by now, and has not */
   isOverdue: boolean;
@@ -30,15 +32,14 @@ export const getRunningFunds = (
 ): IFundsLine[] => {
   const today = dayjs().format('YYYY-MM-DD');
   let held = funds;
-  return [...rows]
-    .sort((left, right) =>
-      String(left[dateKey]).localeCompare(String(right[dateKey]))
-    )
-    .map((row) => {
+  return rows
+    .map((row) => ({ row, day: dayjs(row[dateKey]).format('YYYY-MM-DD') }))
+    .sort((left, right) => left.day.localeCompare(right.day))
+    .map(({ row, day }) => {
       const number = getChartNumber(row[valueKey]);
       const value = Number.isNaN(number) ? 0 : number;
-      const isOverdue = value > 0 && String(row[dateKey]) < today;
+      const isOverdue = value > 0 && day < today;
       if (!isOverdue) held += value;
-      return { row, value, isOverdue, held };
+      return { row, day, value, isOverdue, held };
     });
 };
