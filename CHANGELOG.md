@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/pyvvo/funcd-frontend/compare/v0.20.0...v0.21.0) (2026-12-31)
+
+
+### Features
+
+* **ui:** give a page one scroll, in its content or its grid ([#90](https://github.com/pyvvo/funcd-frontend/issues/90)) ([d1e11c7](https://github.com/pyvvo/funcd-frontend/commit/d1e11c7911636761f287c2502d0ff5f88500ff67))
+
 ## [0.20.0](https://github.com/pyvvo/funcd-frontend/compare/v0.19.0...v0.20.0) (2026-12-31)
 
 
