@@ -17,8 +17,10 @@ import {
 import {
   IconBrandNodejs,
   IconBrandPython,
+  IconBuildingStore,
   IconChevronLeft,
   IconChevronRight,
+  IconCircleDashed,
   IconCode,
   IconSearch,
   IconTrash
@@ -418,16 +420,21 @@ const paymentFilters: IDataGridFilters<IPayment, PaymentFilters>['meta'] = [
         type: 'text',
         fieldKey: 'search',
         label: 'Search',
-        rowKey: ['name', 'shop', 'amount'],
-        customProps: { placeholder: 'Name, shop, amount…' }
+        rowKey: ['name', 'shop', 'amount']
       },
-      { type: 'select', fieldKey: 'shop', label: 'Shop' },
+      {
+        type: 'select',
+        fieldKey: 'shop',
+        label: 'Shop',
+        customProps: { leftSection: <IconBuildingStore size={16} /> }
+      },
       {
         type: 'select',
         fieldKey: 'state',
         label: 'State',
         isSecondary: true,
         customProps: {
+          leftSection: <IconCircleDashed size={16} />,
           data: [
             { value: 'paid', label: 'Paid' },
             { value: 'refused', label: 'Refused' }

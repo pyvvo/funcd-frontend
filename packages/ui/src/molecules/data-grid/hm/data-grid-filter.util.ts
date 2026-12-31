@@ -102,18 +102,23 @@ export const getFilteredRows = <TRow extends JSONData>(
   );
 };
 
-/** The fields as the bar draws them: a select without choices offers its column's values and keeps all of them at first, and a text is a search */
+/** The fields as the bar draws them: a select without choices offers its column's values, and a text is a search */
 export const getFilterFields = (
   rows: JSONData[],
   filters: FilterType[],
   icon: ReactNode
 ) =>
   filters.map((filter) => {
-    const { type, customProps } = filter;
+    const { type, label, customProps } = filter;
     if (type === 'text') {
       return {
         ...filter,
-        customProps: { leftSection: icon, clearable: true, ...customProps }
+        customProps: {
+          placeholder: label,
+          leftSection: icon,
+          clearable: true,
+          ...customProps
+        }
       };
     }
     if (type === 'select' || type === 'multi-select') {
@@ -125,7 +130,7 @@ export const getFilterFields = (
         ].sort((left, right) => left.localeCompare(right));
       return {
         ...filter,
-        customProps: { placeholder: 'All', ...customProps, data }
+        customProps: { placeholder: label, ...customProps, data }
       };
     }
     return filter;

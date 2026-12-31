@@ -15,6 +15,7 @@ const ReactiveSelect: FC<IReactiveField<SelectCustomProps>> = (props) => {
   const {
     size,
     placeholder = 'Pick value',
+    leftSection,
     disabled,
     hidden,
     handleChange,
@@ -32,6 +33,7 @@ const ReactiveSelect: FC<IReactiveField<SelectCustomProps>> = (props) => {
     'data-testid': fieldKey,
     label,
     placeholder,
+    leftSection,
     // 'aria-describedby': helperId,
     size,
     disabled,

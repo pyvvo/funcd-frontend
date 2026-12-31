@@ -64,6 +64,7 @@ paths:
 ## Filters
 
 - A bar of filters holds on one line, above what it filters. Show the most used ones and put the rest behind the "Filters" button: in `HMDataGrid`'s `filters`, mark them `isSecondary`. This is a design choice of the page: the code does not enforce it.
+- A filter says its name inside its field, as its placeholder, with an icon (`customProps.leftSection`), and has no title above.
 
 ## Unused or legacy parts
 

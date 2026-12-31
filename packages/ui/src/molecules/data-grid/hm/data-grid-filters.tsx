@@ -90,7 +90,7 @@ const DataGridFilters = <
     </Button>
   );
   const otherFields = (
-    <Box className={styles.root} px="sm" pb="sm">
+    <Box className={`${styles.root} ${styles.others}`}>
       <ReactiveForm meta={othersMeta} form={form} />
     </Box>
   );

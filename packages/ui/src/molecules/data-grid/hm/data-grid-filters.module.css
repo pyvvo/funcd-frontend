@@ -6,6 +6,17 @@
     border-radius: var(--mantine-grid-border-radius);
   }
 
+  /* A field says its name inside, as its placeholder: its label stays for screen readers. A slider has no inside. */
+  :global(.mantine-InputWrapper-root):not(:has([role='slider']))
+    > :global(.mantine-InputWrapper-label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   /* A field keeps its width when a cross appears in it. */
   :global(.mantine-Input-input) {
     width: 0;
@@ -16,6 +27,17 @@
   :global(.mantine-SegmentedControl-indicator),
   :global(.mantine-SegmentedControl-label) {
     border-radius: calc(var(--mantine-grid-border-radius) - 4px);
+  }
+}
+
+/* The fields behind the button, one under the other. */
+.others {
+  padding: var(--mantine-spacing-sm);
+
+  & > * {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mantine-spacing-sm);
   }
 }
 
