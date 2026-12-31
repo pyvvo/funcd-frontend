@@ -1,16 +1,27 @@
-import { rem, useComputedColorScheme, useMantineTheme } from '@mantine/core';
+import { JSONData } from '@/types';
+import {
+  Box,
+  rem,
+  useComputedColorScheme,
+  useMantineTheme
+} from '@mantine/core';
 import DataGrid from 'react-data-grid';
 import 'react-data-grid/lib/styles.css';
 import styles from './hm-data-grid.module.css';
 import DataGridContainer from './hm/data-grid-container';
+import DataGridFilters from './hm/data-grid-filters';
 import EmptyRows from './hm/empty-rows';
 import RenderCheckbox from './hm/render-checkbox';
 import { IHMDataGrid, RowHeight } from './hm/types';
 import useRGDParser from './hm/use-data-gri-parser.hook';
+import useFilteredRows from './hm/use-filtered-rows.hook';
 import useRenderRow from './hm/use-render-row.hook';
 
-const HMDataGrid = <TRow extends Record<string, any>>(
-  props: IHMDataGrid<TRow>
+const HMDataGrid = <
+  TRow extends Record<string, any>,
+  TFilterValues extends JSONData = JSONData
+>(
+  props: IHMDataGrid<TRow, TFilterValues>
 ) => {
   const theme = useMantineTheme();
   const {
@@ -30,6 +41,7 @@ const HMDataGrid = <TRow extends Record<string, any>>(
     withRowSelection = false,
     withSorting = false,
     withFill = false,
+    filters,
     footer,
     emptyIcon,
     emptyText,
@@ -40,10 +52,12 @@ const HMDataGrid = <TRow extends Record<string, any>>(
   } = props;
   const computedColorScheme = useComputedColorScheme('light');
 
+  const shownRows = useFilteredRows(rows, filters);
+
   const params = {
     components,
     columns,
-    rows,
+    rows: shownRows,
     onRowsChange,
     selectedRows,
     headerRowHeight,
@@ -62,7 +76,7 @@ const HMDataGrid = <TRow extends Record<string, any>>(
 
   const parsedData = useRGDParser<TRow>(data);
 
-  return (
+  const grid = (
     <>
       <DataGridContainer
         theme={theme}
@@ -76,7 +90,7 @@ const HMDataGrid = <TRow extends Record<string, any>>(
             ? () => onSelectedRowsChange(new Set())
             : undefined
         }
-        footer={footer}
+        footer={typeof footer === 'function' ? footer(shownRows) : footer}
         mod={{
           fill: withFill,
           clickable: !!onRowClick,
@@ -99,6 +113,15 @@ const HMDataGrid = <TRow extends Record<string, any>>(
       </DataGridContainer>
       {/* <Pagination total={10} /> */}
     </>
+  );
+
+  if (!filters) return grid;
+
+  return (
+    <Box className={styles.filtered} mod={{ fill: withFill }}>
+      <DataGridFilters filters={filters} rows={rows} />
+      {grid}
+    </Box>
   );
 };
 

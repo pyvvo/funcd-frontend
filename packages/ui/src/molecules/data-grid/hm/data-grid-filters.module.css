@@ -1,0 +1,26 @@
+/* The bar's controls wear the grid's corners, in place of their own. */
+.root {
+  :global(.mantine-Input-input),
+  :global(.mantine-SegmentedControl-root),
+  :global(.mantine-Button-root) {
+    border-radius: var(--mantine-grid-border-radius);
+  }
+
+  /* inside the control's own padding */
+  :global(.mantine-SegmentedControl-indicator),
+  :global(.mantine-SegmentedControl-label) {
+    border-radius: calc(var(--mantine-grid-border-radius) - 4px);
+  }
+}
+
+/* On a phone the search takes the line, beside the button of the others. */
+.phone {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--mantine-spacing-xs);
+}
+
+.search {
+  flex: 1;
+  min-width: 0;
+}

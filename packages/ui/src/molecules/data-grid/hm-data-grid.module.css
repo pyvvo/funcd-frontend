@@ -1,3 +1,17 @@
+/* The bar of filters sits above the card. With `withFill` it keeps its height,
+   and the card takes the rest of the parent's. */
+.filtered[data-fill] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  block-size: 100%;
+
+  .root {
+    flex: 1;
+    min-block-size: 0;
+  }
+}
+
 /* react-data-grid 7 reads the `--rdg-*` variables; the grid blends into its card. */
 .root :global(.rdg) {
   --rdg-background-color: transparent;
