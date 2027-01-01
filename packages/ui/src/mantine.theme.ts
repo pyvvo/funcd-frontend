@@ -13,6 +13,7 @@ import CustomActionIcon from '../../ui/src/atoms/action-icon/action-icon.module.
 import CustomTabs from '../../ui/src/molecules/navigation/tabs/tabs.module.css';
 import CustomButton from './atoms/button/Button.module.css';
 import CustomSegmentedControl from './atoms/segmented-control/segmented-control.module.css';
+import { defaultMotion } from './motion/motion';
 import breakpoints from './breakpoints.json';
 
 export type PyColorsType =
@@ -254,7 +255,10 @@ export const createPyTheme = (
       // Cards: stat, chart and flow cards, drawers and the flow canvas panels.
       cardBorderRadius: 'xl',
       // Grids: data grids, tables and their rows.
-      gridBorderRadius: 'lg'
+      gridBorderRadius: 'lg',
+      // How the mark of a bar, tabs or segments goes to another choice: a theme
+      // gives what it changes.
+      motion: defaultMotion
     },
     components: {
       Button: Button.extend({

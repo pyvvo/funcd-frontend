@@ -21,6 +21,8 @@
 
 .label {
   display: flex;
+  /* as wide as its segment, which can be wider than its name */
+  flex: 1;
   align-items: center;
   justify-content: center;
   height: 100%;
@@ -46,5 +48,18 @@
 
   @mixin dark {
     background-color: var(--mantine-color-primary-9);
+  }
+}
+
+/* The mark goes from one segment to the next (HMSegmentedControl). */
+.root[data-drop] {
+  --drop-color: lighten(var(--mantine-color-primary-1), 0.6);
+
+  @mixin dark {
+    --drop-color: var(--mantine-color-primary-9);
+  }
+
+  .indicator {
+    display: none;
   }
 }

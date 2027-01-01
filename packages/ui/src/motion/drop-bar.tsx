@@ -1,9 +1,9 @@
 import { Box } from '@mantine/core';
 import { useReducedMotion } from '@mantine/hooks';
 import { FC, ReactNode, useId, useLayoutEffect, useRef } from 'react';
-import { IDropMotion } from './drop-indicator';
-import styles from './drop.module.css';
+import styles from './drop-bar.module.css';
 import Goo, { setGoo } from './goo';
+import { useMotion } from './motion';
 import useSprings from './use-springs';
 
 interface IDropBar {
@@ -13,7 +13,6 @@ interface IDropBar {
   isEndShown: boolean;
   /** Its room is kept, so the bar has one width */
   endWidth: number;
-  motion: IDropMotion;
 }
 
 const gap = 10;
@@ -22,8 +21,8 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 // A bar, and beside it another one which leaves it as a drop does.
 const DropBar: FC<IDropBar> = (props) => {
-  const { children, end, isEndShown, endWidth, motion } = props;
-  const { variant, stiffness, bounce, viscosity, slowMotion } = motion;
+  const { children, end, isEndShown, endWidth } = props;
+  const { variant, stiffness, bounce, viscosity, pace } = useMotion();
   const id = `goo-${useId().replace(/:/g, '')}`;
   const isStill = useReducedMotion();
   const layer = useRef<HTMLDivElement>(null);
@@ -53,11 +52,11 @@ const DropBar: FC<IDropBar> = (props) => {
       : 'none';
     const amount = isSlide ? 0 : viscosity * 1.3 * clamp((1 - out) * 2.5);
     setGoo(layer.current, blur.current, id, out > 0.005 ? amount : 0);
-  }, slowMotion);
+  }, pace);
 
   useLayoutEffect(() => {
     const to = Number(isEndShown);
-    if (isFirst.current || isStill) {
+    if (isFirst.current || isStill || variant === 'none') {
       isFirst.current = false;
       jump([to]);
       return;

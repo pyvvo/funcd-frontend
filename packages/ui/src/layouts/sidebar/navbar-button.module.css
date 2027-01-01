@@ -28,6 +28,16 @@
   }
 }
 
+/* The mark goes from one link to the next (DropMark). */
+.navbar[data-drop] {
+  --drop-color: var(--mantine-primary-color-1);
+  --drop-opacity: 0.4;
+
+  @mixin dark {
+    --drop-color: var(--mantine-primary-color-9);
+  }
+}
+
 .bottomMenu {
   margin-top: auto;
 }
@@ -73,4 +83,8 @@
       }
     }
   }
+}
+
+.navbar[data-drop] .link[data-active] {
+  background-color: transparent;
 }

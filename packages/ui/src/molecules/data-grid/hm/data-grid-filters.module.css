@@ -28,6 +28,10 @@
   :global(.mantine-SegmentedControl-label) {
     border-radius: calc(var(--mantine-grid-border-radius) - 4px);
   }
+
+  :global(.mantine-SegmentedControl-root) {
+    --drop-radius: calc(var(--mantine-grid-border-radius) - 4px);
+  }
 }
 
 /* The fields behind the button, one under the other. */

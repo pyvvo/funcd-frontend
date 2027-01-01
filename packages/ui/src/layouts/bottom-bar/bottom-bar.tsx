@@ -1,4 +1,5 @@
 /* eslint-disable react/require-default-props */
+import { DropMark } from '@/motion';
 import { Box, Group, Portal } from '@mantine/core';
 import { FC, useCallback, useEffect } from 'react';
 import { IModuleLink } from '../types';
@@ -48,6 +49,7 @@ const BottomBar: FC<IBottomBar> = (props) => {
   return (
     <Portal target={container}>
       <Box component="nav" className={styles.bottombar}>
+        <DropMark />
         <Group grow component="section" className={styles.list}>
           {[...menu(modules), ...bottomMenu(modules)].map((link) => (
             <NavbarButton

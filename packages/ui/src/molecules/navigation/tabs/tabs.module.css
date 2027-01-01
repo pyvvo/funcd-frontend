@@ -132,3 +132,17 @@
     }
   }
 }
+
+/* The mark goes from one tab to the next (a DropMark in the list). */
+.list[data-drop] {
+  --drop-color: lighten(var(--mantine-color-primary-1), 0.6);
+
+  @mixin dark {
+    --drop-color: var(--mantine-color-primary-9);
+  }
+
+  .tab[data-active] {
+    background-color: transparent;
+    box-shadow: none;
+  }
+}

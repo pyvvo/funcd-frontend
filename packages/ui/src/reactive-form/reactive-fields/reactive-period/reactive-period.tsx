@@ -1,10 +1,10 @@
+import { HMSegmentedControl } from '@/atoms';
 import {
   Button,
   Group,
   Input,
   InputWrapperProps,
-  Popover,
-  SegmentedControl
+  Popover
 } from '@mantine/core';
 import { DatePicker, DatesRangeValue, MonthPicker } from '@mantine/dates';
 import { IconCalendar } from '@tabler/icons-react';
@@ -99,7 +99,7 @@ const ReactivePeriod: FC<IReactiveField<PeriodCustomProps>> = (props) => {
         return (
           <Input.Wrapper {...wrapperProps}>
             <Group gap="xs" ref={ref} onBlur={onBlur} data-testid={fieldKey}>
-              <SegmentedControl
+              <HMSegmentedControl
                 size={size}
                 disabled={disabled}
                 data={presets.map((preset) => ({

@@ -1,4 +1,4 @@
-import { SegmentedControl } from '@mantine/core';
+import { HMSegmentedControl } from '@/atoms';
 import { FC } from 'react';
 import { ChartContainer, useChartControl } from '../reactive-charts/utils';
 import styles from './chart-views.module.css';
@@ -33,7 +33,7 @@ const ChartViews: FC<IChartViews> = (props) => {
       chartKey={chartKey}
       title={title}
       rightSection={
-        <SegmentedControl
+        <HMSegmentedControl
           size="xs"
           maw="100%"
           classNames={{
