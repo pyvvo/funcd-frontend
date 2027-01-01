@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.0](https://github.com/pyvvo/funcd-frontend/compare/v0.22.0...v0.23.0) (2027-01-01)
+
+
+### Features
+
+* **ui:** motion and glass for the bars, set in the theme ([#94](https://github.com/pyvvo/funcd-frontend/issues/94)) ([9851bd2](https://github.com/pyvvo/funcd-frontend/commit/9851bd28e93f301cff9e39d04b08f0996c6b947f))
+
 ## [0.22.0](https://github.com/pyvvo/funcd-frontend/compare/v0.21.0...v0.22.0) (2027-01-01)
 
 
