@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.27.0](https://github.com/pyvvo/funcd-frontend/compare/v0.26.0...v0.27.0) (2027-01-01)
+
+
+### Features
+
+* **ui:** slide a finger along a bar to choose ([#103](https://github.com/pyvvo/funcd-frontend/issues/103)) ([45c611f](https://github.com/pyvvo/funcd-frontend/commit/45c611fbbfa452319ac7e47c08380f4a9519c54e))
+
+
+### Bug Fixes
+
+* **ui:** keep a phone's page centered and clear of its edges ([#102](https://github.com/pyvvo/funcd-frontend/issues/102)) ([617a29f](https://github.com/pyvvo/funcd-frontend/commit/617a29ff8e6dabd0c1fab33cca5d5ab22824dd37))
+
 ## [0.26.0](https://github.com/pyvvo/funcd-frontend/compare/v0.25.0...v0.26.0) (2027-01-01)
 
 
