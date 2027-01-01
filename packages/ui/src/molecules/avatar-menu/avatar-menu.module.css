@@ -8,9 +8,25 @@
   left: 0;
 }
 
-/* As high as its entries. */
+/* As high as its entries, with a grip that a finger swipes down. */
 .drawer {
   height: auto;
+  padding-top: 10px;
   border-top-left-radius: var(--mantine-card-border-radius);
   border-top-right-radius: var(--mantine-card-border-radius);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    border-radius: 4px;
+    background-color: light-dark(
+      var(--mantine-color-gray-4),
+      var(--mantine-color-dark-3)
+    );
+    transform: translateX(-50%);
+  }
 }

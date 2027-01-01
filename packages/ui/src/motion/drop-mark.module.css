@@ -1,0 +1,34 @@
+/* Over the bar's own background, under its choices. */
+:global([data-drop]) {
+  position: relative;
+  isolation: isolate;
+}
+
+/* The opacity is that of all the shapes together: what makes them flow needs
+   them solid. */
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--drop-opacity, 1);
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.drop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  border-radius: 999px;
+  background-color: var(--drop-color, var(--mantine-primary-color-filled));
+  will-change: transform, width, height;
+}
+
+.head {
+  border-radius: var(--drop-radius, 999px);
+}

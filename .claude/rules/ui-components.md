@@ -66,6 +66,20 @@ paths:
 - A page has one scroll. In an `AppLayout` with `withContentScroll` it is the content's, under the `bar` of its `ContentLayout`, such as tabs; on a phone it is the window's. `contentScrollbar="over"` makes its scrollbar thin, in the margin, and fades the edges.
 - A page whose table is the point gives the scroll to the table: `ContentLayout` with `withFill`, and `HMDataGrid` with `withFill="content"` and `scrollbar="over"`. The scrollbar is over the rows, the edges fade, and the footer says how far the reader is (`lastRow`).
 
+## Motion
+
+- How a mark goes from one choice to the next is defined once, in the theme's `other.motion` (`src/motion/motion.ts`): a component never has speeds or shapes of its own. It is `none` until an app's theme names a variant.
+- A bar whose active choice has `data-active` takes a `<DropMark />` inside it: the side bar and the bottom bar have one, tabs take it in their `Tabs.List`, and segments are `HMSegmentedControl`. Its color is the bar's `--drop-color`.
+- Cards, tables and charts do not move as drops do.
+
+## Glass
+
+- The header, the side bar and the bottom bar take their blur and their see-through from the theme's `other.glass` (`src/theme/glass.ts`), by the `--mantine-glass-*` variables. An `opacity` of 1 makes them solid.
+
+## Bottom bar
+
+- The bottom bar has four buttons at most. Past four modules the last one is More, which opens the others in a drawer from the bottom, as a swipe up on the bar does. The space between its buttons is the theme's `other.bottomBarGap`.
+
 ## Filters
 
 - A bar of filters holds on one line, above what it filters. Show the most used ones and put the rest behind the "Filters" button: in `HMDataGrid`'s `filters`, mark them `isSecondary`. Which ones show is a design choice of the page. The bar follows its slot's width, not the screen's: its fields shrink, then the search alone stays beside the button.

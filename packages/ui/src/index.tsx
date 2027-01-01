@@ -4,6 +4,7 @@ export * from './reactive-chart';
 export * from './atoms';
 export * from './layouts';
 export * from './molecules';
+export * from './motion';
 export * from './theme';
 export * from './mantine.theme';
 export { default as pyTheme } from './mantine.theme';

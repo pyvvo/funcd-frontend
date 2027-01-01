@@ -1,0 +1,36 @@
+.bar {
+  position: relative;
+  display: flex;
+  height: 48px;
+}
+
+.surfaces {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+}
+
+.surface {
+  height: 48px;
+  border-radius: var(--mantine-radius-xl);
+  background-color: light-dark(white, var(--mantine-color-stone-cold-13));
+  transform-origin: left center;
+}
+
+.main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.end {
+  position: relative;
+}
+
+/* It draws the surface of what it holds. */
+.bar :global(.mantine-Tabs-list),
+.bar :global(.mantine-SegmentedControl-root) {
+  background: none;
+  box-shadow: none;
+}

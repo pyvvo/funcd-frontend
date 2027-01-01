@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { SegmentedControl } from '@mantine/core';
+import HMSegmentedControl from './segmented-control';
 
-type Story = StoryObj<typeof SegmentedControl>;
+type Story = StoryObj<typeof HMSegmentedControl>;
 
-const meta: Meta<typeof SegmentedControl> = {
+const meta: Meta<typeof HMSegmentedControl> = {
   title: 'Atoms/SegmentedControl',
-  component: SegmentedControl,
+  component: HMSegmentedControl,
   argTypes: {
     size: {
       options: ['xs', 'sm', 'md', 'lg', 'xl'],
@@ -19,7 +19,7 @@ const meta: Meta<typeof SegmentedControl> = {
 
 export default meta;
 
-export const _SegmentedControl: Story = {
+export const _HMSegmentedControl: Story = {
   args: {
     data: ['7d', '1M', '3M', 'YTD', '1Y', 'All'],
     defaultValue: '3M'

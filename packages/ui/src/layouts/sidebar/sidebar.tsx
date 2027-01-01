@@ -1,5 +1,6 @@
 /* eslint-disable react/require-default-props */
 import { CNDIcon } from '@/atoms';
+import { DropMark } from '@/motion';
 import { Box, Center, Group, Stack } from '@mantine/core';
 import { FC, ReactNode, useCallback } from 'react';
 import { IModuleLink } from '../types';
@@ -45,6 +46,7 @@ const SideBar: FC<ISideBar> = (props) => {
   return (
     <Box className={styles.root} component="nav" {...rest}>
       <Box className={styles.navbar}>
+        <DropMark orientation="vertical" />
         <Center>
           <Group className={styles.logo}>{logo}</Group>
         </Center>

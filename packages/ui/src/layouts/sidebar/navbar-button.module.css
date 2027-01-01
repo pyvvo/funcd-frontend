@@ -10,7 +10,15 @@
 .navbar {
   position: relative;
   display: flex;
-  background-color: white;
+  /* glass, as the theme says (theme/glass.ts) */
+  --bar-color: white;
+  background-color: color-mix(
+    in srgb,
+    var(--bar-color) var(--mantine-glass-opacity),
+    transparent
+  );
+  -webkit-backdrop-filter: var(--mantine-glass-bar-filter);
+  backdrop-filter: var(--mantine-glass-bar-filter);
   flex-direction: column;
   width: var(--mantine-sidebar-width);
   height: 100%;
@@ -18,13 +26,26 @@
   align-items: center;
   justify-content: center;
   padding: 14px;
-  box-shadow: -1px 1px 10px -1px rgba(0, 0, 0, 0.103);
+  box-shadow:
+    -1px 1px 10px -1px rgba(0, 0, 0, 0.103),
+    inset 0 1px 0 0
+      color-mix(in srgb, white var(--mantine-glass-edge), transparent);
 
   transition-property: all;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 300ms;
   @mixin dark {
-    background-color: var(--mantine-color-dark-7);
+    --bar-color: var(--mantine-color-dark-7);
+  }
+}
+
+/* The mark goes from one link to the next (DropMark). */
+.navbar[data-drop] {
+  --drop-color: var(--mantine-primary-color-1);
+  --drop-opacity: 0.4;
+
+  @mixin dark {
+    --drop-color: var(--mantine-primary-color-9);
   }
 }
 
@@ -73,4 +94,8 @@
       }
     }
   }
+}
+
+.navbar[data-drop] .link[data-active] {
+  background-color: transparent;
 }
