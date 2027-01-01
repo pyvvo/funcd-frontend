@@ -4,6 +4,7 @@ import { FC, useId, useLayoutEffect, useRef } from 'react';
 import styles from './drop-mark.module.css';
 import Goo, { setGoo } from './goo';
 import { IMotion, useMotion } from './motion';
+import { slideOn } from './slide';
 import useSprings from './use-springs';
 
 interface IDropMark {
@@ -24,6 +25,8 @@ interface IPlace {
 // how hard each drop behind is pulled, against the big one: the last is the
 // latest
 const followers = [0.5, 0.36, 0.26];
+// how much bigger the mark is under a finger, as a share of its thickness
+const lifted = 0.14;
 
 const clamp = (value: number, low = 0, high = 1) =>
   Math.min(high, Math.max(low, value));
@@ -33,6 +36,7 @@ const clamp = (value: number, low = 0, high = 1) =>
  * the next as the theme's motion says. It follows the first `data-active` there,
  * as Mantine's controls and the navigation have. The element gets `data-drop`,
  * for its styles to leave the mark to this one, whose color is `--drop-color`.
+ * A finger can also slide along the choices: the mark goes with it.
  */
 const DropMark: FC<IDropMark> = (props) => {
   const { orientation = 'horizontal', motion } = props;
@@ -73,11 +77,17 @@ const DropMark: FC<IDropMark> = (props) => {
   const draw = (values: number[], isMoving: boolean) => {
     if (!place.current) return;
     const { length: rest, thickness } = place.current;
-    const [start, end, ...centers] = values;
+    const [start, end, lift, ...centers] = values;
     const length = Math.max(end - start, thickness * 0.6);
     // it gets a little thinner as it gets longer
     const stretch = clamp((length - rest) / rest);
-    setShape(head.current, start, length, thickness * (1 - 0.2 * stretch));
+    const more = thickness * lifted * lift;
+    setShape(
+      head.current,
+      start - more / 2,
+      length + more,
+      thickness * (1 - 0.2 * stretch) + more
+    );
     const middle = start + length / 2;
     let far = 0;
     // how far behind the middle each one may be: the first half out of the big
@@ -106,6 +116,9 @@ const DropMark: FC<IDropMark> = (props) => {
     let marked: Element | null = null;
     let room = '';
     let leaving = 0;
+    // where a finger that slides is, along the bar
+    let finger: number | null = null;
+    let isLifted = false;
 
     const follow = () => {
       const active = parent.querySelector<HTMLElement>('[data-active]');
@@ -133,6 +146,8 @@ const DropMark: FC<IDropMark> = (props) => {
       const isResized = size !== room;
       const last = place.current;
       const isSame =
+        finger === null &&
+        !isLifted &&
         marked === active &&
         last?.start === next.start &&
         last.length === next.length &&
@@ -141,17 +156,27 @@ const DropMark: FC<IDropMark> = (props) => {
       if (isSame) return;
       place.current = next;
       root.current.style.visibility = 'visible';
-      const end = next.start + next.length;
-      const middle = next.start + next.length / 2;
+      let { start } = next;
+      let end = next.start + next.length;
+      if (finger !== null) {
+        // it holds on to its choice, and stretches to the finger
+        const at = isVertical
+          ? (finger - box.top) / scale - parent.clientTop
+          : (finger - box.left) / scale - parent.clientLeft;
+        start = Math.min(start, at - next.thickness / 3);
+        end = Math.max(end, at + next.thickness / 3);
+      }
+      isLifted = finger !== null;
+      const middle = (start + end) / 2;
       // the first place, and a bar that changes size, are no move
       const isMove = last && marked && !(marked === active && isResized);
       marked = active;
       room = size;
       if (!isMove || isStill) {
-        jump([next.start, end, ...followers.map(() => middle)]);
+        jump([start, end, Number(isLifted), ...followers.map(() => middle)]);
         return;
       }
-      const isForward = next.start > last.start;
+      const isForward = middle > last.start + last.length / 2;
       const isSlide = variant === 'slide';
       const edge = (to: number, isFront: boolean) => ({
         to,
@@ -160,8 +185,9 @@ const DropMark: FC<IDropMark> = (props) => {
         bounce: isSlide ? 0 : bounce
       });
       go([
-        edge(next.start, !isForward),
+        edge(start, !isForward),
         edge(end, isForward),
+        { to: Number(isLifted), stiffness, bounce: 0 },
         ...followers.map((share) => ({
           to: middle,
           stiffness: stiffness * share,
@@ -170,9 +196,19 @@ const DropMark: FC<IDropMark> = (props) => {
       ]);
     };
 
+    // a finger scrolls a bar that is wider than its place, and slides on the others
+    const measure = () => {
+      const isScrolled = isVertical
+        ? parent.scrollHeight > parent.clientHeight + 1
+        : parent.scrollWidth > parent.clientWidth + 1;
+      if (isScrolled) parent.removeAttribute('data-slides');
+      else parent.setAttribute('data-slides', orientation);
+      follow();
+    };
+
     parent.toggleAttribute('data-drop', true);
-    follow();
-    const sizes = new ResizeObserver(follow);
+    measure();
+    const sizes = new ResizeObserver(measure);
     sizes.observe(parent);
     const changes = new MutationObserver(follow);
     changes.observe(parent, {
@@ -180,13 +216,22 @@ const DropMark: FC<IDropMark> = (props) => {
       childList: true,
       attributeFilter: ['data-active']
     });
+    const stopSlide = slideOn(parent, {
+      isVertical,
+      onSlide: (place) => {
+        finger = place;
+        follow();
+      }
+    });
     return () => {
+      stopSlide();
       window.clearTimeout(leaving);
       sizes.disconnect();
       changes.disconnect();
       parent.toggleAttribute('data-drop', false);
+      parent.removeAttribute('data-slides');
     };
-  }, [variant, stiffness, bounce, isVertical, isStill, go, jump]);
+  }, [variant, stiffness, bounce, orientation, isVertical, isStill, go, jump]);
 
   if (variant === 'none') return null;
 

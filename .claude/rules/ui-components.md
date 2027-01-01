@@ -70,6 +70,7 @@ paths:
 
 - How a mark goes from one choice to the next is defined once, in the theme's `other.motion` (`src/motion/motion.ts`): a component never has speeds or shapes of its own. It is `none` until an app's theme names a variant.
 - A bar whose active choice has `data-active` takes a `<DropMark />` inside it: the side bar and the bottom bar have one, tabs take it in their `Tabs.List`, and segments are `HMSegmentedControl`. Its color is the bar's `--drop-color`.
+- A finger slides along each of these bars, by its `DropMark` (`src/motion/slide.ts`), and takes the choice that it is lifted on. On the way, the choice under it has `data-active`, so an active choice is styled by that attribute alone, in an app too. A bar that scrolls sideways does not slide.
 - Cards, tables and charts do not move as drops do.
 
 ## Glass
