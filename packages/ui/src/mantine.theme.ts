@@ -250,6 +250,8 @@ export const createPyTheme = (
     other: {
       headerOffset: rem(40),
       sideBarWidth: rem(60),
+      // Between two buttons of the bottom bar.
+      bottomBarGap: rem(28),
       // Corner radius by role, as a step of the radius scale.
       // Bars: the header, the sidebar and the bottom bar.
       barBorderRadius: 'xl',
@@ -304,6 +306,7 @@ export const cssVarResolver: CSSVariablesResolver = (theme) => ({
     '--mantine-header-offset': theme.other.headerOffset,
     '--mantine-bar-border-radius': `var(--mantine-radius-${theme.other.barBorderRadius})`,
     '--mantine-sidebar-width': theme.other.sideBarWidth,
+    '--mantine-bottom-bar-gap': theme.other.bottomBarGap,
     '--mantine-card-border-radius': `var(--mantine-radius-${theme.other.cardBorderRadius})`,
     '--mantine-grid-border-radius': `var(--mantine-radius-${theme.other.gridBorderRadius})`,
     ...glassVariables(theme.other.glass)

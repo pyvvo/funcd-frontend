@@ -1,10 +1,16 @@
 /* eslint-disable react/require-default-props */
 import { DropMark } from '@/motion';
 import { Box, Group, Portal } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
 import { FC, useCallback, useEffect } from 'react';
+import useSwipe from '@/molecules/avatar-menu/use-swipe';
 import { IModuleLink } from '../types';
 import NavbarButton from './bottom-bar-button';
 import styles from './bottom-bar.module.css';
+import MoreButton from './more-button';
+
+// how many buttons the bar has at most, the one that opens the others included
+const maxButtons = 4;
 
 const container = document.createElement('div');
 const containerId = '#hm-overlay-bottom';
@@ -46,12 +52,23 @@ const BottomBar: FC<IBottomBar> = (props) => {
     [modules]
   );
 
+  const links = [...menu(modules), ...bottomMenu(modules)];
+  const isFull = links.length > maxButtons;
+  const shown = isFull ? links.slice(0, maxButtons - 1) : links;
+  const [opened, { open, close }] = useDisclosure(false);
+  // a swipe up on the bar opens the others, as its last button does
+  const swipe = useSwipe('up', open);
+
   return (
     <Portal target={container}>
-      <Box component="nav" className={styles.bottombar}>
+      <Box component="nav" className={styles.bottombar} {...(isFull && swipe)}>
         <DropMark />
-        <Group grow component="section" className={styles.list}>
-          {[...menu(modules), ...bottomMenu(modules)].map((link) => (
+        <Group
+          component="section"
+          wrap="nowrap"
+          gap="var(--mantine-bottom-bar-gap)"
+          className={styles.list}>
+          {shown.map((link) => (
             <NavbarButton
               to={link.to ?? ''}
               color={link.color}
@@ -60,6 +77,14 @@ const BottomBar: FC<IBottomBar> = (props) => {
               key={link.label}
             />
           ))}
+          {isFull && (
+            <MoreButton
+              modules={links.slice(shown.length)}
+              opened={opened}
+              onOpen={open}
+              onClose={close}
+            />
+          )}
         </Group>
       </Box>
     </Portal>

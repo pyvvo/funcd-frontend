@@ -76,6 +76,10 @@ paths:
 
 - The header, the side bar and the bottom bar take their blur and their see-through from the theme's `other.glass` (`src/theme/glass.ts`), by the `--mantine-glass-*` variables. An `opacity` of 1 makes them solid.
 
+## Bottom bar
+
+- The bottom bar has four buttons at most. Past four modules the last one is More, which opens the others in a drawer from the bottom, as a swipe up on the bar does. The space between its buttons is the theme's `other.bottomBarGap`.
+
 ## Filters
 
 - A bar of filters holds on one line, above what it filters. Show the most used ones and put the rest behind the "Filters" button: in `HMDataGrid`'s `filters`, mark them `isSecondary`. Which ones show is a design choice of the page. The bar follows its slot's width, not the screen's: its fields shrink, then the search alone stays beside the button.

@@ -5,7 +5,7 @@ import { FC, ReactNode, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { BottomBar } from '../bottom-bar';
 import { Header } from '../header';
-import { ScrollBox } from '../scroll-box';
+import { ScrollBox, WindowScrollbar } from '../scroll-box';
 import { SideBar } from '../sidebar';
 import { IModuleLink } from '../types';
 import styles from './app-layout.module.css';
@@ -33,7 +33,7 @@ interface ILayout {
   withContentScroll?: boolean;
   // with it, where the content's scrollbar is: `beside` the content, which gives
   // it a column, the default; `over` its margin, thin; or `none`. The last two
-  // fade the edges where there is more to see
+  // fade the edges where there is more to see. Phones: the window's scrollbar
   contentScrollbar?: 'beside' | 'over' | 'none';
 }
 
@@ -81,6 +81,9 @@ const AppLayout: FC<ILayout> = (props) => {
         'content-scrollbar': contentScrollbar
       }}
       {...rest}>
+      {withContentScroll && !isLaptop && contentScrollbar !== 'beside' && (
+        <WindowScrollbar scrollbar={contentScrollbar} />
+      )}
       <Grid>
         {withHeader && (
           <Grid.Col className={styles.headerParent}>

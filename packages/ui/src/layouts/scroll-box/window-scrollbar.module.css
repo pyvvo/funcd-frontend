@@ -1,0 +1,23 @@
+:global(html[data-own-scrollbar]) {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Under the header, in the page's margin: only its thumb takes a finger. */
+.root {
+  position: fixed;
+  top: 70px;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  display: none;
+  width: 18px;
+  pointer-events: none;
+
+  &[data-scrolls][data-scrollbar='over'] {
+    display: block;
+  }
+}

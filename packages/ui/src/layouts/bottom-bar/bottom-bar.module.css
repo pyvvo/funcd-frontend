@@ -18,6 +18,8 @@
   padding: 16px;
   bottom: 0;
   z-index: 200;
+  /* a finger swipes it: the page behind stays */
+  touch-action: none;
 
   box-shadow:
     -1px 1px 10px -1px rgba(0, 0, 0, 0.103),
