@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.0](https://github.com/pyvvo/funcd-frontend/compare/v0.23.0...v0.24.0) (2027-01-01)
+
+
+### Features
+
+* **ui:** a month field, and displays over several rows ([#96](https://github.com/pyvvo/funcd-frontend/issues/96)) ([0f50a2a](https://github.com/pyvvo/funcd-frontend/commit/0f50a2a946e4465f4e56e2661e50cea0b6367683))
+
 ## [0.23.0](https://github.com/pyvvo/funcd-frontend/compare/v0.22.0...v0.23.0) (2027-01-01)
 
 
