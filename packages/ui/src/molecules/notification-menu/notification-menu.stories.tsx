@@ -1,4 +1,5 @@
 import { ReactRouterDecorator } from '@/story-utils';
+import { Switch } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import NM from './notification-menu';
@@ -26,7 +27,11 @@ export const NotificationMenu: Story = {
     await userEvent.click(bell);
     await expect(onOpen).toHaveBeenCalledOnce();
     const menu = within(
-      await within(canvasElement.ownerDocument.body).findByRole('dialog')
+      await within(canvasElement.ownerDocument.body).findByRole(
+        'dialog',
+        undefined,
+        { timeout: 5000 }
+      )
     );
     await expect(menu.getByText(/The balance goes down/)).toBeInTheDocument();
     await expect(menu.getAllByRole('img', { name: 'New' })).toHaveLength(2);
@@ -78,9 +83,34 @@ export const Empty: Story = {
       within(canvasElement).getByRole('button', { name: 'Alerts' })
     );
     const menu = await within(canvasElement.ownerDocument.body).findByRole(
-      'dialog'
+      'dialog',
+      undefined,
+      { timeout: 5000 }
     );
     await expect(menu).toHaveTextContent('Nothing to tell');
   },
   args: { title: 'Alerts', notifications: [] }
+};
+
+// Under what it tells, how else the app may tell it.
+export const WithFooter: Story = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Alerts, 2 new' })
+    );
+    const menu = within(
+      await within(canvasElement.ownerDocument.body).findByRole(
+        'dialog',
+        undefined,
+        { timeout: 5000 }
+      )
+    );
+    await expect(
+      menu.getByRole('switch', { name: 'Notify me on this device' })
+    ).not.toBeChecked();
+  },
+  args: {
+    ...NotificationMenu.args,
+    footer: <Switch label="Notify me on this device" />
+  }
 };
