@@ -27,6 +27,7 @@ export interface IConditionalProp<TFormValues extends JSONData> {
   range: ConditionalProp<'range', TFormValues>;
   'range-slider': ConditionalProp<'range-slider', TFormValues>;
   period: ConditionalProp<'period', TFormValues>;
+  month: ConditionalProp<'month', TFormValues, true>;
   'multi-select': ConditionalProp<'multi-select', TFormValues>;
   list: ConditionalProp<'list'>;
   // datepicker: ConditionalProp<'datepicker', true>;

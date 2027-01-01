@@ -6,8 +6,11 @@ export type ListLevelType = 'info' | 'warning' | 'danger';
 export type ListCustomProps<TRow extends JSONData = JSONData> = {
   /** Row key of the names */
   nameKey: NestedKeyOf<TRow>;
-  /** Row key of a second line under the name */
-  hintKey?: NestedKeyOf<TRow>;
+  /**
+   * Row key of a second line under the name, or a callback that writes it. In a
+   * list by day, it takes the place of how far the day is
+   */
+  hintKey?: NestedKeyOf<TRow> | ((row: TRow) => string | undefined);
   /** Row key of what comes before the name in bold, such as a count */
   countKey?: NestedKeyOf<TRow>;
   /** Row key of the values, which the title adds up unless the rows have a day */
@@ -19,7 +22,7 @@ export type ListCustomProps<TRow extends JSONData = JSONData> = {
   withInitial?: boolean;
   /**
    * Row key of a day, a date or a text as YYYY-MM-DD, which is drawn in front of the name, with
-   * how far it is under it. The earliest comes first, and the values say which
+   * how far it is under it, unless a hint says more. The earliest comes first, and the values say which
    * way they go: those below zero go out.
    */
   dateKey?: NestedKeyOf<TRow>;
@@ -41,8 +44,11 @@ export type ListCustomProps<TRow extends JSONData = JSONData> = {
    */
   funds?: { dataKey: string; valueKey: string };
 
-  /** Row key of the app's path that a click on the row opens */
-  toKey?: NestedKeyOf<TRow>;
+  /**
+   * Row key of the app's path that a click on the row opens, or a callback that
+   * gives it
+   */
+  toKey?: NestedKeyOf<TRow> | ((row: TRow) => string | undefined);
   /** Where the other rows are */
   link?: IChartLink;
   /**

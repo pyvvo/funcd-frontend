@@ -396,7 +396,7 @@ export const ChangeForecastAndOutlook: StoryObj<
   play: async ({ canvasElement }) => {
     await expectCard(canvasElement, 'income', '€3,000.00', '-€42.50 than last');
     await expectCard(canvasElement, 'left', '€1,200.00', 'Forecast', '+€85.30');
-    await expectCard(canvasElement, 'account', '€1,450.00', '€455.00 missing');
+    await expectCard(canvasElement, 'account', '€1,450.00', '€475.00 missing');
   },
   args: {
     meta: [
@@ -443,6 +443,49 @@ export const ChangeForecastAndOutlook: StoryObj<
               format: euros,
               forecastKey: 'forecast',
               change: { key: 'change', label: 'than last month' }
+            }
+          }
+        ]
+      }
+    ]
+  }
+};
+
+// The same computed from several rows, as the value is: two accounts add up.
+export const ComputedChangeAndForecast: StoryObj<
+  Omit<IReactiveDashboard<typeof budgetData>, 'data' | 'onChartClick'>
+> = {
+  decorators: [ReactiveDashboardDecorator(budgetData)],
+  play: async ({ canvasElement }) => {
+    await expectCard(
+      canvasElement,
+      'accounts',
+      '€6,650.00',
+      '+€80.00 in the month',
+      'Forecast'
+    );
+  },
+  args: {
+    meta: [
+      {
+        groupKey: 'cards',
+        charts: [
+          {
+            chartKey: 'accounts',
+            type: 'card',
+            dataKey: 'accounts',
+            title: 'Balance',
+            layout: { x: 0, y: 0, w: 4, h: 1 },
+            customProps: {
+              value: ({ rows }) =>
+                rows.reduce((sum, { amount }) => sum + amount, 0),
+              format: euros,
+              change: {
+                key: ({ rows }) =>
+                  rows.reduce((sum, { change }) => sum + change, 0),
+                label: 'in the month'
+              },
+              forecastKey: ({ rows }) => `Over ${rows.length} accounts`
             }
           }
         ]

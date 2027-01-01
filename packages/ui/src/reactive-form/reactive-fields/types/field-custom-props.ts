@@ -1,6 +1,7 @@
 import { JSONData } from '@/types';
 import { AutocompleteCustomProps } from '../reactive-autocomplete';
 import { CheckCustomProps } from '../reactive-checkbox';
+import { MonthCustomProps } from '../reactive-month';
 import { MultiSelectCustomProps } from '../reactive-multi-select';
 import { NumberFieldCustomProps } from '../reactive-number-field';
 import { PasswordFieldCustomProps } from '../reactive-password-field';
@@ -30,6 +31,7 @@ export interface ICustomProps<TFormValues extends JSONData> {
   range: CommonProps<RangeCustomProps, TFormValues>;
   'range-slider': CommonProps<RangeSliderCustomProps, TFormValues>;
   period: CommonProps<PeriodCustomProps, TFormValues>;
+  month: CommonProps<MonthCustomProps, TFormValues>;
   'multi-select': CommonProps<MultiSelectCustomProps, TFormValues>;
   list: CommonProps<ListFieldCustomProps<TFormValues>, TFormValues>;
   // range: never;

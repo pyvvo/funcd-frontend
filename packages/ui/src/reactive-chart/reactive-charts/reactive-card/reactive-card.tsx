@@ -139,6 +139,8 @@ const CardBody: FC<ICardBody> = (props) => {
     value: CardValueType;
     formatted: string;
     hint?: string;
+    change?: unknown;
+    forecast?: string | boolean;
   };
   try {
     // While the first rows load, the card shows no value, not a sum of none.
@@ -154,7 +156,15 @@ const CardBody: FC<ICardBody> = (props) => {
         typeof format === 'function' && !isWaiting
           ? format({ ...ctx, value: computed })
           : formatValue(computed, formatOptions),
-      hint: typeof hint === 'function' ? hint(ctx) : hint
+      hint: typeof hint === 'function' ? hint(ctx) : hint,
+      change:
+        typeof change?.key === 'function'
+          ? change.key(ctx)
+          : change && flatRows[0]?.[change.key],
+      forecast:
+        typeof forecastKey === 'function'
+          ? forecastKey(ctx)
+          : forecastKey && flatRows[0]?.[forecastKey]
     };
   } catch (error) {
     return (
@@ -166,10 +176,7 @@ const CardBody: FC<ICardBody> = (props) => {
     );
   }
 
-  const forecast = (forecastKey && flatRows[0]?.[forecastKey]) as
-    | string
-    | boolean
-    | undefined;
+  const { forecast } = shown;
   const upcoming: unknown =
     outlook && getValuePath(outlook.dataKey.split('.'), data);
   let line: ReactNode = shown.hint;
@@ -182,10 +189,10 @@ const CardBody: FC<ICardBody> = (props) => {
         format={formatOptions}
       />
     );
-  } else if (change && getChartNumber(flatRows[0]?.[change.key])) {
+  } else if (change && getChartNumber(shown.change)) {
     line = (
       <ValueChange
-        change={flatRows[0][change.key]}
+        change={shown.change}
         goodWhen={change.goodWhen}
         label={change.label}
         format={formatOptions}

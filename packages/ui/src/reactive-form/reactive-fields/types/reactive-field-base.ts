@@ -16,6 +16,7 @@ export type InputType =
   | 'range'
   | 'range-slider'
   | 'period'
+  | 'month'
   | 'autocomplete'
   | 'list';
 

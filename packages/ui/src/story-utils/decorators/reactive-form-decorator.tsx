@@ -20,6 +20,7 @@ import {
   IReactiveForm,
   ReactiveAutocomplete,
   ReactiveCheckbox,
+  ReactiveMonth,
   ReactiveMultiSelect,
   ReactiveNumberField,
   ReactivePasswordField,
@@ -63,6 +64,7 @@ FormBuilder.defineWidget({
   component: ReactiveRangeSlider
 });
 FormBuilder.defineWidget({ name: 'period', component: ReactivePeriod });
+FormBuilder.defineWidget({ name: 'month', component: ReactiveMonth });
 FormBuilder.defineWidget({ name: 'select', component: ReactiveSelect });
 
 FormBuilder.defineWidget({ name: 'list', component: ReactiveListField });
