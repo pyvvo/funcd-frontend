@@ -25,21 +25,25 @@ type Story = StoryObj<IPlayground>;
 const meta: Meta<IPlayground> = {
   title: 'Playground/Drop',
   args: {
-    variant: 'stretch',
+    variant: 'trail',
     stiffness: 260,
     bounce: 0.25,
-    viscosity: 7,
+    viscosity: 5,
+    drops: 4,
+    dropSize: 0.4,
     slowMotion: 1,
     isPlaying: false
   },
   argTypes: {
     variant: {
-      options: ['stretch', 'split', 'slide'],
+      options: ['trail', 'split', 'slide'],
       control: { type: 'inline-radio' }
     },
     stiffness: { control: { type: 'range', min: 60, max: 600, step: 10 } },
     bounce: { control: { type: 'range', min: 0, max: 0.7, step: 0.05 } },
     viscosity: { control: { type: 'range', min: 0, max: 14, step: 1 } },
+    drops: { control: { type: 'range', min: 0, max: 6, step: 1 } },
+    dropSize: { control: { type: 'range', min: 0.1, max: 0.8, step: 0.05 } },
     slowMotion: { control: { type: 'range', min: 0.1, max: 1, step: 0.1 } }
   }
 };

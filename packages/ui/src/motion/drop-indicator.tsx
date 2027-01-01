@@ -7,17 +7,21 @@ import useSprings from './use-springs';
 
 export interface IDropMotion {
   /**
-   * `stretch`: the drop pulls itself to the new place, its tail behind.
-   * `split`: it leaves as a small drop, which grows there. `slide`: no drop, to
+   * `trail`: the drop goes to the new place, smaller and smaller ones behind
+   * it, which it takes back. `split`: it leaves as a small drop, which grows there. `slide`: no drop, to
    * compare with
    */
-  variant: 'stretch' | 'split' | 'slide';
+  variant: 'trail' | 'split' | 'slide';
   /** How hard the springs pull */
   stiffness: number;
   /** How much it goes past its place */
   bounce: number;
   /** How much the shapes flow into each other, in pixels */
   viscosity: number;
+  /** How many small drops follow, 6 at most */
+  drops: number;
+  /** The first one's size, as a share of the height */
+  dropSize: number;
   /** 1 is the real speed, 0.2 five times slower */
   slowMotion: number;
 }
@@ -32,6 +36,9 @@ interface IDropIndicator {
   height: number;
   motion: IDropMotion;
 }
+
+// how hard each small drop is pulled, against the big one: the last is the latest
+const followers = [0.52, 0.41, 0.33, 0.27, 0.22, 0.18];
 
 const clamp = (value: number, low = 0, high = 1) =>
   Math.min(high, Math.max(low, value));
@@ -55,12 +62,17 @@ const setShape = (
 const DropIndicator: FC<IDropIndicator> = (props) => {
   const { place, height, motion } = props;
   const { variant, stiffness, bounce, viscosity, slowMotion } = motion;
+  const { drops, dropSize } = motion;
   const id = `goo-${useId().replace(/:/g, '')}`;
   const isStill = useReducedMotion();
   const layer = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
   const tail = useRef<HTMLDivElement>(null);
   const bead = useRef<HTMLDivElement>(null);
+  // the small drops twice: one flows into the big one, and one keeps its size,
+  // as what makes them flow would wipe out the smallest
+  const flowing = useRef<(HTMLDivElement | null)[]>([]);
+  const sharp = useRef<(HTMLDivElement | null)[]>([]);
   const blur = useRef<SVGFEGaussianBlurElement>(null);
   // where it comes from, and where it goes
   const from = useRef<IPlace | null>(null);
@@ -69,33 +81,28 @@ const DropIndicator: FC<IDropIndicator> = (props) => {
   // whether the springs are two edges, or the way of a split
   const hasEdges = useRef(true);
 
-  const drawStretch = (left: number, right: number) => {
+  const drawTrail = (values: number[], isMoving: boolean) => {
     const target = to.current;
     if (!target) return;
+    const [left, right, ...centers] = values;
     const width = Math.max(right - left, height * 0.6);
-    const isRight = target.x >= (from.current?.x ?? target.x);
-    // how much longer it is than at rest
-    const stretch = clamp((width - target.width) / target.width, 0, 1.6);
-    const body = Math.min(width, target.width);
-    const bodyHeight = height * (1 - 0.16 * clamp(stretch));
-    setShape(
-      head.current,
-      isRight ? left + width - body : left,
-      body,
-      bodyHeight,
-      height
-    );
-    // its tail is thinner the longer it is
-    setShape(
-      tail.current,
-      left,
-      stretch > 0.02 ? width : 0,
-      height * (1 - 0.72 * clamp(stretch)),
-      height
-    );
+    // it gets a little thinner as it gets longer
+    const stretch = clamp((width - target.width) / target.width);
+    setShape(head.current, left, width, height * (1 - 0.2 * stretch), height);
+    setShape(tail.current, 0, 0, 0, height);
     setShape(bead.current, 0, 0, 0, height);
-    const amount = variant === 'slide' ? 0 : viscosity * clamp(stretch * 4);
-    setGoo(layer.current, blur.current, id, amount);
+    const middle = left + width / 2;
+    let far = 0;
+    centers.forEach((center, index) => {
+      const isShown = isMoving && variant === 'trail' && index < drops;
+      // each one is smaller than the one before it
+      const size = isShown ? height * dropSize * 0.72 ** index : 0;
+      if (isShown) far = Math.max(far, Math.abs(center - middle));
+      for (const layerOf of [flowing.current, sharp.current]) {
+        setShape(layerOf[index], center - size / 2, size, size, height);
+      }
+    });
+    setGoo(layer.current, blur.current, id, viscosity * clamp(far / 40));
   };
 
   const drawSplit = (progress: number, isMoving: boolean) => {
@@ -130,7 +137,7 @@ const DropIndicator: FC<IDropIndicator> = (props) => {
 
   const { go, jump } = useSprings((values, isMoving) => {
     if (values.length === 1) drawSplit(values[0], isMoving);
-    else drawStretch(values[0], values[1]);
+    else drawTrail(values, isMoving);
   }, slowMotion);
 
   const x = place?.x;
@@ -142,7 +149,7 @@ const DropIndicator: FC<IDropIndicator> = (props) => {
     from.current = before ?? next;
     to.current = next;
     if (!before || isStill) {
-      jump([x, x + width]);
+      jump([x, x + width, ...followers.map(() => x + width / 2)]);
       hasEdges.current = true;
       return;
     }
@@ -155,7 +162,7 @@ const DropIndicator: FC<IDropIndicator> = (props) => {
     const isRight = x > before.x;
     const isSlide = variant === 'slide';
     // the front goes first, the back is held
-    const back = isSlide ? stiffness : stiffness * 0.38;
+    const back = isSlide ? stiffness : stiffness * 0.7;
     const edge = (value: number, start: number, isFront: boolean) => ({
       // after another variant, the springs hold no edge
       from: hasEdges.current ? undefined : start,
@@ -165,7 +172,13 @@ const DropIndicator: FC<IDropIndicator> = (props) => {
     });
     go([
       edge(x, before.x, !isRight),
-      edge(x + width, before.x + before.width, isRight)
+      edge(x + width, before.x + before.width, isRight),
+      ...followers.map((share) => ({
+        from: hasEdges.current ? undefined : before.x + before.width / 2,
+        to: x + width / 2,
+        stiffness: stiffness * share,
+        bounce: 0
+      }))
     ]);
     hasEdges.current = true;
   }, [x, width, variant, stiffness, bounce, isStill, go, jump]);
@@ -177,6 +190,26 @@ const DropIndicator: FC<IDropIndicator> = (props) => {
         <Box ref={tail} className={styles.drop} />
         <Box ref={bead} className={styles.drop} />
         <Box ref={head} className={styles.drop} />
+        {followers.map((share, index) => (
+          <Box
+            key={share}
+            ref={(element: HTMLDivElement | null) => {
+              flowing.current[index] = element;
+            }}
+            className={styles.drop}
+          />
+        ))}
+      </Box>
+      <Box className={styles.layer} aria-hidden>
+        {followers.map((share, index) => (
+          <Box
+            key={share}
+            ref={(element: HTMLDivElement | null) => {
+              sharp.current[index] = element;
+            }}
+            className={styles.drop}
+          />
+        ))}
       </Box>
     </>
   );
