@@ -85,9 +85,9 @@ const Bars: FC = () => (
   </Box>
 );
 
-/** The bars of an app whose theme makes them of glass: scroll what is behind them */
+/** The bars as the theme has them: scroll what is behind them */
 export const Glass: Story = {
-  args: { blur: 12, opacity: 0.55, saturation: 1.5, edge: 0.12 },
+  args: defaultGlass,
   render: () => <Bars />,
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement.ownerDocument.body);
@@ -100,9 +100,9 @@ export const Glass: Story = {
   }
 };
 
-/** Without a word in the theme: solid bars, and a header that only blurs */
+/** Solid bars, and a header that only blurs, for an app that wants no glass */
 export const Solid: Story = {
-  args: defaultGlass,
+  args: { ...defaultGlass, opacity: 1, edge: 0 },
   render: () => <Bars />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);

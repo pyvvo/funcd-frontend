@@ -10,12 +10,12 @@ export interface IGlass {
   edge: number;
 }
 
-/** The bars are solid until an app's theme lowers the opacity; the header only blurs. */
+/** An app's theme gives what it changes: an opacity of 1 makes the bars solid. */
 export const defaultGlass: IGlass = {
-  blur: 10,
-  opacity: 1,
-  saturation: 1,
-  edge: 0
+  blur: 5,
+  opacity: 0.15,
+  saturation: 1.6,
+  edge: 0.06
 };
 
 /** The CSS variables of the bars. A theme gives only what it changes. */

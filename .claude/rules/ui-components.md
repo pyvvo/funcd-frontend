@@ -74,7 +74,7 @@ paths:
 
 ## Glass
 
-- The header, the side bar and the bottom bar take their blur and their see-through from the theme's `other.glass` (`src/theme/glass.ts`), by the `--mantine-glass-*` variables. They are solid until an app lowers `opacity`.
+- The header, the side bar and the bottom bar take their blur and their see-through from the theme's `other.glass` (`src/theme/glass.ts`), by the `--mantine-glass-*` variables. An `opacity` of 1 makes them solid.
 
 ## Filters
 
