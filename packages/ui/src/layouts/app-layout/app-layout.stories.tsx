@@ -395,3 +395,29 @@ export const WithThinScrollbarOnPhone: Story = {
     );
   }
 };
+
+// On a phone, the page has the same margin on both sides, below the logo and the
+// avatar, and it ends above the bottom bar. Pick the xs viewport.
+export const PageOnPhone: Story = {
+  ...WithThinScrollbarOnPhone,
+  play: async ({ canvasElement }) => {
+    const { body, documentElement, defaultView } = canvasElement.ownerDocument;
+    const margins = (element: Element) => {
+      const { left, right } = element.getBoundingClientRect();
+      return [left, documentElement.clientWidth - right].map(Math.round);
+    };
+    const bar = await within(body).findByRole('navigation');
+    const cards = canvasElement.querySelectorAll('main .mantine-Card-root');
+    await expect(margins(cards[0])).toEqual([18, 18]);
+    await expect(
+      margins(within(body).getByLabelText('Open the user menu'))[1]
+    ).toBe(18);
+
+    defaultView?.scrollTo({ top: documentElement.scrollHeight });
+    await waitFor(async () => {
+      await expect(
+        cards[cards.length - 1].getBoundingClientRect().bottom
+      ).toBeLessThan(bar.getBoundingClientRect().top);
+    });
+  }
+};

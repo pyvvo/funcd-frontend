@@ -104,13 +104,13 @@ const AppLayout: FC<ILayout> = (props) => {
             />
           </Grid.Col>
         )}
-        <Grid.Col span="content">
-          {isLaptop ? (
+        {isLaptop ? (
+          <Grid.Col span="content">
             <SideBar modules={modules} logo={logo} />
-          ) : (
-            <BottomBar modules={modules} visible />
-          )}
-        </Grid.Col>
+          </Grid.Col>
+        ) : (
+          <BottomBar modules={modules} visible />
+        )}
         <Grid.Col
           span="auto"
           mod={{

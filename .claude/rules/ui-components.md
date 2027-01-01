@@ -79,6 +79,7 @@ paths:
 ## Bottom bar
 
 - The bottom bar has four buttons at most. Past four modules the last one is More, which opens the others in a drawer from the bottom, as a swipe up on the bar does. The space between its buttons is the theme's `other.bottomBarGap`.
+- On a phone, a page ends above the bottom bar: the layout leaves that room, so an app adds none. What is fixed to an edge of the screen keeps clear of an iPhone's camera and of its line at the bottom, by `env(safe-area-inset-*)`. They are 0 unless the app's page has `viewport-fit=cover` in its viewport, which an app made for a Home Screen sets.
 
 ## Filters
 
