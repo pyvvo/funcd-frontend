@@ -19,40 +19,63 @@ const toNumber = (value: unknown) => {
   return Number.isNaN(number) ? 0 : number;
 };
 
+interface ISplitPart {
+  name: string;
+  value: number;
+  isForecast: boolean;
+}
+
+// The parts in the order of their rows, those of one name added up.
+const getSplitParts = (
+  rows: JSONData[],
+  { nameKey, valueKey, forecastKey }: SplitCustomProps
+) => {
+  const parts = new Map<string, ISplitPart>();
+  rows.forEach((row) => {
+    const name = String(row[nameKey]);
+    const found = parts.get(name);
+    parts.set(name, {
+      name,
+      value: (found?.value ?? 0) + toNumber(row[valueKey]),
+      isForecast: !!found?.isForecast || (!!forecastKey && !!row[forecastKey])
+    });
+  });
+  return [...parts.values()];
+};
+
 /** A whole in parts, on one bar, each with its value and its share under it. */
 const ReactiveSplit: FC<IReactiveChart<SplitCustomProps>> = (props) => {
   const { chartKey, dataKey, title, data, loading, withCard, customProps } =
     props;
-  const { hidden, nameKey, valueKey, colors, forecastKey, whole, format } =
-    customProps;
+  const { hidden, colors, rest, whole, format } = customProps;
   const { flatRows } = useChartRows({ data, dataKey });
   const error = getFormatError([format]);
   const container = { chartKey, title, withCard, hidden, loading };
   if (error) return <ChartPanel {...container} error={error} />;
 
   const write = getValueFormatter(format);
-  const used = flatRows.reduce((sum, row) => sum + toNumber(row[valueKey]), 0);
+  const every = getSplitParts(flatRows, customProps);
+  const parts = every
+    .filter(({ name }) => name !== rest)
+    .map((part, index) => ({
+      ...part,
+      color: colors?.[part.name] ?? defaultColors[index % defaultColors.length]
+    }));
+  const used = parts.reduce((sum, { value }) => sum + value, 0);
   const wholeRows: unknown =
     whole && getValuePath(whole.dataKey.split('.'), data);
+  const left = every.find(({ name }) => name === rest)?.value ?? 0;
   const given = Array.isArray(wholeRows)
     ? toNumber((wholeRows as JSONData[])[0]?.[whole?.valueKey ?? ''])
-    : used;
+    : used + left;
   // more may be taken than there was
   const total = Math.max(given, used);
   const share = (value: number) => (total ? (value / total) * 100 : 0);
-  const parts = flatRows.map((row, index) => {
-    const name = String(row[nameKey]);
-    return {
-      name,
-      value: toNumber(row[valueKey]),
-      color: colors?.[name] ?? defaultColors[index % defaultColors.length],
-      isForecast: !!forecastKey && !!row[forecastKey]
-    };
-  });
+  const restLabel = whole?.restLabel ?? rest;
   const legend = [
     ...parts,
-    ...(whole
-      ? [{ name: whole.restLabel, value: given - used, color: 'gray.6' }]
+    ...(restLabel
+      ? [{ name: restLabel, value: given - used, color: 'gray.6' }]
       : [])
   ];
 

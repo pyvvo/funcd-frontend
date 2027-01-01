@@ -40,6 +40,13 @@ const levelIcons = {
   { color: string; Icon: typeof IconInfoCircle }
 >;
 
+// A text of a row, at a key or as a callback writes it
+const getRowText = (
+  row: JSONData,
+  key: ListCustomProps['hintKey']
+): string | undefined =>
+  typeof key === 'function' ? key(row) : key && row[key];
+
 interface IListRow {
   line: IListLine;
   /** The largest value, which a full bar stands for */
@@ -97,11 +104,10 @@ const ListRow: FC<IListRow> = (props) => {
     format
   } = customProps;
   const { row, value, day, isUncovered } = line;
-  const hint = day
-    ? getDayDistance(day)
-    : hintKey && (row[hintKey] as string | undefined);
-  const isOver = !!day && dayjs(day).isBefore(dayjs(), 'day');
-  const to = toKey && (row[toKey] as string | undefined);
+  const text = getRowText(row, hintKey);
+  const hint = text || (day && getDayDistance(day));
+  const isOver = !text && !!day && dayjs(day).isBefore(dayjs(), 'day');
+  const to = getRowText(row, toKey);
 
   const content = (
     <>

@@ -75,3 +75,30 @@ export const PartsAlone: Story = {
     })
   }
 };
+
+// One of the rows is what the others leave. The rows of one name add up, and
+// more may be taken than there was.
+export const WithRest: Story = {
+  play: async ({ canvasElement }) => {
+    const split = await within(canvasElement).findByTestId('split');
+    await expect(split).toHaveTextContent('€1,600.00');
+    await expect(split).toHaveTextContent('Paid€950.0051%');
+    await expect(split).toHaveTextContent('Left-€250.00');
+    await expect(within(split).queryByLabelText(/^Left/)).toBeNull();
+  },
+  args: {
+    meta: inGroup({
+      chartKey: 'split',
+      type: 'split',
+      dataKey: 'shares',
+      title: 'Income breakdown',
+      layout: { x: 0, y: 0, w: 12, h: 'content' },
+      customProps: {
+        nameKey: 'name',
+        valueKey: 'amount',
+        rest: 'Left',
+        format: euros
+      }
+    })
+  }
+};

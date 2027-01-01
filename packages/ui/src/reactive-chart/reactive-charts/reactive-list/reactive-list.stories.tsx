@@ -63,6 +63,37 @@ export const ReactiveList: Story = {
   }
 };
 
+// What a row says under its name, and where it leads, as callbacks write them.
+export const WithCallbacks: Story = {
+  play: async ({ canvasElement }) => {
+    const list = await expectInOrder(canvasElement, [
+      'Everyday',
+      'As of 2026-12-28',
+      'Savings'
+    ]);
+    await expect(
+      within(list).getByRole('link', { name: /Savings/ })
+    ).toHaveAttribute('href', expect.stringContaining('/accounts/Savings'));
+  },
+  args: {
+    meta: inGroup({
+      chartKey: 'list',
+      type: 'list',
+      dataKey: 'accounts',
+      title: 'Accounts',
+      layout,
+      customProps: {
+        nameKey: 'name',
+        hintKey: ({ knownOn }) => `As of ${knownOn}`,
+        valueKey: 'amount',
+        toKey: ({ name }) => `/accounts/${name}`,
+        withInitial: true,
+        format: euros
+      }
+    })
+  }
+};
+
 // The largest values first, each with a bar and how much it moved: spending
 // more is no good news. The sixth is only in the total.
 export const WithBar: Story = {
@@ -106,6 +137,8 @@ export const WithDay: Story = {
       'Late refund',
       '5 days late',
       '+€380.00',
+      'Phone',
+      'Not on a statement yet',
       'Rent',
       'Tomorrow',
       'Tax',
@@ -125,6 +158,7 @@ export const WithDay: Story = {
       customProps: {
         nameKey: 'name',
         dateKey: 'on',
+        hintKey: 'note',
         valueKey: 'amount',
         funds: { dataKey: 'account', valueKey: 'amount' },
         format: euros

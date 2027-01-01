@@ -36,11 +36,12 @@ export type CardCustomProps<TRow extends JSONData = JSONData> = {
   /** Text under the value, or a callback that gives it */
   hint?: string | ((ctx: ICardContext<TRow>) => string | undefined);
   /**
-   * How much the value moved, at a row key: it takes the hint's place, in green
-   * for good news and in orange otherwise
+   * How much the value moved, at a key of the first row, or as a callback
+   * computes it: it takes the hint's place, in green for good news and in
+   * orange otherwise
    */
   change?: {
-    key: NestedKeyOf<TRow>;
+    key: NestedKeyOf<TRow> | ((ctx: ICardContext<TRow>) => number | null);
     /** Written after it, such as `than last month` */
     label?: string;
     /** Which way is good news, `up` by default */
@@ -48,9 +49,12 @@ export type CardCustomProps<TRow extends JSONData = JSONData> = {
   };
   /**
    * A row key that is true, or holds what the value supposes, while the value
-   * is a forecast: a badge says so, and its tooltip gives the text
+   * is a forecast, or a callback that gives it: a badge says so, and its
+   * tooltip gives the text
    */
-  forecastKey?: NestedKeyOf<TRow>;
+  forecastKey?:
+    | NestedKeyOf<TRow>
+    | ((ctx: ICardContext<TRow>) => string | boolean | undefined);
   /**
    * What the value becomes once the rows at another `dataKey` have come, the
    * amounts below zero going out: it takes the hint's place, and says in red
