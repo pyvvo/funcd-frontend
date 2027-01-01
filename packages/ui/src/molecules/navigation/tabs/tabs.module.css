@@ -111,21 +111,21 @@
   &[data-variant='pills'] {
     @mixin dark {
       color: var(--mantine-color-stone-cold-6);
-      &:hover {
+      @mixin hover {
         background-color: alpha(var(--mantine-color-stone-cold-11), 0.2);
       }
     }
     &[data-active] {
       background-color: lighten(var(--mantine-color-primary-1), 0.6);
       color: var(--mantine-color-primary-9);
-      &:hover {
+      @mixin hover {
         background-color: lighten(var(--mantine-color-primary-1), 0.4);
       }
 
       @mixin dark {
         color: var(--mantine-color-primary-1);
         background-color: var(--mantine-color-primary-9);
-        &:hover {
+        @mixin hover {
           background-color: var(--mantine-color-primary-9);
         }
       }

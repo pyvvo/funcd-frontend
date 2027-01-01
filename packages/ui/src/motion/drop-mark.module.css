@@ -4,6 +4,17 @@
   isolation: isolate;
 }
 
+/* A finger slides along it: the page does not scroll that way, and a link that is held opens no menu. */
+:global([data-slides]) {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+:global([data-slides='vertical']) {
+  touch-action: pan-x;
+}
+
 /* The opacity is that of all the shapes together: what makes them flow needs
    them solid. */
 .root {

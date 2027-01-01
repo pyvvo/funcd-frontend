@@ -26,7 +26,7 @@ import {
 } from '@tabler/icons-react';
 import { FC, ReactNode, useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 import DropBar from './drop-bar';
 import DropMark from './drop-mark';
 import { defaultMotion, IMotion } from './motion';
@@ -237,6 +237,63 @@ export const EveryBar: Story = {
       },
       { timeout: 8000 }
     );
+  }
+};
+
+/**
+ * A finger slides along a bar, and takes the choice it is lifted on. Away from
+ * the bar, it takes none
+ */
+export const Slide: Story = {
+  render: () => <Bars />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const middle = (element: Element) => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return { clientX: left + width / 2, clientY: top + height / 2 };
+    };
+    const touch = { pointerId: 7, pointerType: 'touch', isPrimary: true };
+    const slide = async (from: Element, to: Element, away = 0) => {
+      const [start, { clientX, clientY }] = [middle(from), middle(to)];
+      await fireEvent.pointerDown(from, { ...touch, ...start });
+      for (let step = 1; step <= 4; step += 1) {
+        await fireEvent.pointerMove(from, {
+          ...touch,
+          clientX: start.clientX + ((clientX - start.clientX) * step) / 4,
+          clientY: start.clientY + ((clientY + away - start.clientY) * step) / 4
+        });
+      }
+    };
+    const tab = (name: string) => canvas.getByRole('tab', { name });
+    const isShown = (element: Element) => element.hasAttribute('data-active');
+    const lift = (element: Element) => fireEvent.pointerUp(element, touch);
+
+    // the tab under the finger looks chosen: the page is still the first one
+    await slide(tab('Overview'), tab('Charges'));
+    await expect(isShown(tab('Charges'))).toBe(true);
+    await expect(isShown(tab('Overview'))).toBe(false);
+    await expect(tab('Overview')).toHaveAttribute('aria-selected', 'true');
+    await lift(tab('Overview'));
+    await waitFor(async () => {
+      await expect(tab('Charges')).toHaveAttribute('aria-selected', 'true');
+    });
+
+    // away from the bar, it takes none
+    await slide(tab('Charges'), tab('Invoices'), 120);
+    await expect(isShown(tab('Invoices'))).toBe(false);
+    await lift(tab('Charges'));
+    await expect(tab('Charges')).toHaveAttribute('aria-selected', 'true');
+    await expect(isShown(tab('Charges'))).toBe(true);
+
+    // it goes on from the last choice, and back
+    await slide(tab('Charges'), tab('Overview'));
+    await lift(tab('Charges'));
+    await waitFor(async () => {
+      await expect(tab('Overview')).toHaveAttribute('aria-selected', 'true');
+    });
+    await expect(
+      canvas.getAllByRole('tab').filter((each) => isShown(each))
+    ).toHaveLength(1);
   }
 };
 
