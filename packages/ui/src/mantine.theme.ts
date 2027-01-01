@@ -14,6 +14,7 @@ import CustomTabs from '../../ui/src/molecules/navigation/tabs/tabs.module.css';
 import CustomButton from './atoms/button/Button.module.css';
 import CustomSegmentedControl from './atoms/segmented-control/segmented-control.module.css';
 import { defaultMotion } from './motion/motion';
+import { defaultGlass, glassVariables } from './theme/glass';
 import breakpoints from './breakpoints.json';
 
 export type PyColorsType =
@@ -258,7 +259,10 @@ export const createPyTheme = (
       gridBorderRadius: 'lg',
       // How the mark of a bar, tabs or segments goes to another choice: a theme
       // gives what it changes.
-      motion: defaultMotion
+      motion: defaultMotion,
+      // How the header, the sidebar and the bottom bar let through what is behind
+      // them: a theme gives what it changes.
+      glass: defaultGlass
     },
     components: {
       Button: Button.extend({
@@ -301,7 +305,8 @@ export const cssVarResolver: CSSVariablesResolver = (theme) => ({
     '--mantine-bar-border-radius': `var(--mantine-radius-${theme.other.barBorderRadius})`,
     '--mantine-sidebar-width': theme.other.sideBarWidth,
     '--mantine-card-border-radius': `var(--mantine-radius-${theme.other.cardBorderRadius})`,
-    '--mantine-grid-border-radius': `var(--mantine-radius-${theme.other.gridBorderRadius})`
+    '--mantine-grid-border-radius': `var(--mantine-radius-${theme.other.gridBorderRadius})`,
+    ...glassVariables(theme.other.glass)
   },
   light: {},
   dark: {}

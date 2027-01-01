@@ -72,6 +72,10 @@ paths:
 - A bar whose active choice has `data-active` takes a `<DropMark />` inside it: the side bar and the bottom bar have one, tabs take it in their `Tabs.List`, and segments are `HMSegmentedControl`. Its color is the bar's `--drop-color`.
 - Cards, tables and charts do not move as drops do.
 
+## Glass
+
+- The header, the side bar and the bottom bar take their blur and their see-through from the theme's `other.glass` (`src/theme/glass.ts`), by the `--mantine-glass-*` variables. They are solid until an app lowers `opacity`.
+
 ## Filters
 
 - A bar of filters holds on one line, above what it filters. Show the most used ones and put the rest behind the "Filters" button: in `HMDataGrid`'s `filters`, mark them `isSecondary`. Which ones show is a design choice of the page. The bar follows its slot's width, not the screen's: its fields shrink, then the search alone stays beside the button.

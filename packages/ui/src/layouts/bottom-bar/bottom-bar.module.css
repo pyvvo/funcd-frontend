@@ -3,7 +3,15 @@
   /* Its links' width: with `left: 50%`, `auto` stops at half the screen. */
   width: max-content;
   height: 68px;
-  background-color: white;
+  /* glass, as the theme says (theme/glass.ts) */
+  --bar-color: white;
+  background-color: color-mix(
+    in srgb,
+    var(--bar-color) var(--mantine-glass-opacity),
+    transparent
+  );
+  -webkit-backdrop-filter: var(--mantine-glass-bar-filter);
+  backdrop-filter: var(--mantine-glass-bar-filter);
   border-radius: var(--mantine-bar-border-radius);
   left: 50%;
   transform: translate(-50%, -20%);
@@ -11,42 +19,16 @@
   bottom: 0;
   z-index: 200;
 
-  box-shadow: -1px 1px 10px -1px rgba(0, 0, 0, 0.103);
+  box-shadow:
+    -1px 1px 10px -1px rgba(0, 0, 0, 0.103),
+    inset 0 1px 0 0
+      color-mix(in srgb, white var(--mantine-glass-edge), transparent);
 
   transition-property: all;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 300ms;
   @mixin dark {
-    background-color: var(--mantine-color-dark-7);
-  }
-}
-
-.list {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.bottombar {
-  position: fixed;
-  /* Its links' width: with `left: 50%`, `auto` stops at half the screen. */
-  width: max-content;
-  height: 68px;
-  background-color: white;
-  border-radius: var(--mantine-bar-border-radius);
-  left: 50%;
-  transform: translate(-50%, -20%);
-  padding: 16px;
-  bottom: 0;
-  z-index: 200;
-
-  box-shadow: -1px 1px 10px -1px rgba(0, 0, 0, 0.103);
-
-  transition-property: all;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 300ms;
-  @mixin dark {
-    background-color: var(--mantine-color-dark-7);
+    --bar-color: var(--mantine-color-dark-7);
   }
 }
 
