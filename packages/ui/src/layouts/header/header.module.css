@@ -3,10 +3,15 @@
   display: flex;
   height: 60px;
   width: 100%;
-  padding-inline: 12px;
+  /* on a phone, the logo and the avatar, which has a margin of 10px, are above the edges of the page */
+  padding-inline: 18px 8px;
   @mixin larger-than $mantine-breakpoint-sm {
-    width: calc(100% - (var(--mantine-header-offset) + 45px));
-    right: 12px;
+    width: calc(
+      100% - (var(--mantine-header-offset) + 45px) - env(safe-area-inset-left) -
+        env(safe-area-inset-right)
+    );
+    right: calc(12px + env(safe-area-inset-right));
+    padding-inline: 12px;
   }
   border-radius: var(--mantine-bar-border-radius);
   position: fixed;

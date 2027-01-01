@@ -8,10 +8,12 @@
   left: 0;
 }
 
-/* As high as its entries, with a grip that a finger swipes down. */
+/* As high as its entries, with a grip that a finger swipes down. Its body has 16px below them: an iPhone's line, at the
+   bottom of the screen, needs more. */
 .drawer {
   height: auto;
   padding-top: 10px;
+  padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - 16px));
   border-top-left-radius: var(--mantine-card-border-radius);
   border-top-right-radius: var(--mantine-card-border-radius);
 

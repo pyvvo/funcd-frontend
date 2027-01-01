@@ -1,8 +1,15 @@
+/* Its place, which a page leaves free at its end: above the line that an iPhone without a button draws at the bottom of
+   the screen. */
+:global(:root) {
+  --bottom-bar-height: 68px;
+  --bottom-bar-offset: calc(14px + env(safe-area-inset-bottom) / 3);
+}
+
 .bottombar {
   position: fixed;
   /* Its links' width: with `left: 50%`, `auto` stops at half the screen. */
   width: max-content;
-  height: 68px;
+  height: var(--bottom-bar-height);
   /* glass, as the theme says (theme/glass.ts) */
   --bar-color: white;
   background-color: color-mix(
@@ -14,9 +21,9 @@
   backdrop-filter: var(--mantine-glass-bar-filter);
   border-radius: var(--mantine-bar-border-radius);
   left: 50%;
-  transform: translate(-50%, -20%);
+  transform: translateX(-50%);
   padding: 16px;
-  bottom: 0;
+  bottom: var(--bottom-bar-offset);
   z-index: 200;
   /* a finger swipes it: the page behind stays */
   touch-action: none;

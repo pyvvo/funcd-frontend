@@ -1,10 +1,13 @@
+/* A phone held sideways: nothing under the camera. */
+.root {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
 .mainParent {
   padding-top: 50px;
-  padding-left: 0px;
 
   &[data-header] {
     padding-top: 0px;
-    padding-left: 40px;
   }
 
   /* Leave the same gap after the sidebar as between the cards. */
@@ -12,11 +15,20 @@
     padding-left: calc(
       var(--mantine-header-offset) + var(--mantine-spacing-md)
     );
+
+    &[data-header] {
+      padding-left: 40px;
+    }
   }
 }
 
 .main {
   padding-inline: 18px;
+
+  /* on a phone, a page ends above the bottom bar */
+  @mixin smaller-than $mantine-breakpoint-sm {
+    padding-bottom: calc(var(--bottom-bar-height) + var(--bottom-bar-offset));
+  }
 }
 
 /* The content is as high as what the header leaves of the screen, and scrolls inside, in its

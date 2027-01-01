@@ -37,7 +37,13 @@ const HMDrawer: FC<{ children: ReactNode }> = ({ ...props }) => {
             }
           }
         }}>
-        <ScrollArea style={{ height: '100%' }} pb="6px">
+        <ScrollArea
+          style={{ height: '100%' }}
+          // on a phone, it ends above the bottom bar, which stays over it
+          pb={{
+            base: 'calc(var(--bottom-bar-height) + var(--bottom-bar-offset))',
+            sm: 6
+          }}>
           {children}
         </ScrollArea>
       </Drawer>
