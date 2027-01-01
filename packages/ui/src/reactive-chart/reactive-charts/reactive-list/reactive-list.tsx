@@ -1,3 +1,4 @@
+import { LevelIcon } from '@/atoms';
 import { JSONData } from '@/types';
 import { getValuePath } from '@/utils';
 import {
@@ -7,14 +8,9 @@ import {
   Group,
   Progress,
   Stack,
-  Text,
-  ThemeIcon
+  Text
 } from '@mantine/core';
-import {
-  IconAlertTriangle,
-  IconChevronRight,
-  IconInfoCircle
-} from '@tabler/icons-react';
+import { IconAlertTriangle, IconChevronRight } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import { FC } from 'react';
 import { Link } from 'react-router-dom';
@@ -29,16 +25,7 @@ import {
 } from '../utils';
 import styles from './reactive-list.module.css';
 import { getDayDistance, getListLines, IListLine } from './reactive-list.util';
-import { ListCustomProps, ListLevelType } from './types';
-
-const levelIcons = {
-  danger: { color: 'red', Icon: IconAlertTriangle },
-  warning: { color: 'orange', Icon: IconAlertTriangle },
-  info: { color: 'blue', Icon: IconInfoCircle }
-} satisfies Record<
-  ListLevelType,
-  { color: string; Icon: typeof IconInfoCircle }
->;
+import { ListCustomProps } from './types';
 
 // A text of a row, at a key or as a callback writes it
 const getRowText = (
@@ -72,14 +59,7 @@ const Leading: FC<Omit<IListRow, 'largest'>> = (props) => {
       </Box>
     );
   }
-  if (levelKey) {
-    const { color, Icon } = levelIcons[level];
-    return (
-      <ThemeIcon variant="light" color={color} radius="md" aria-label={level}>
-        <Icon size={16} />
-      </ThemeIcon>
-    );
-  }
+  if (levelKey) return <LevelIcon level={level} />;
   if (withInitial) {
     return (
       <Avatar size={34} radius="md" color="primary" aria-hidden>
@@ -97,6 +77,7 @@ const ListRow: FC<IListRow> = (props) => {
     hintKey,
     countKey,
     valueKey,
+    levelKey,
     withBar,
     changeKey,
     goodWhen,
@@ -120,7 +101,11 @@ const ListRow: FC<IListRow> = (props) => {
               {row[nameKey]}
             </Text>
             {!!hint && (
-              <Text size="xs" c={isOver ? 'orange' : 'dimmed'} truncate>
+              // what is serious is read whole
+              <Text
+                size="xs"
+                c={isOver ? 'orange' : 'dimmed'}
+                truncate={levelKey ? undefined : 'end'}>
                 {hint}
               </Text>
             )}

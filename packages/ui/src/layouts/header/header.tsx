@@ -22,6 +22,8 @@ interface IHeader {
   logo?: ReactNode;
   // the entries of the menu that the avatar opens, after the light/dark switch
   avatarMenu?: IAvatarMenuItem[];
+  // what the app adds before the avatar, such as its notifications
+  headerActions?: ReactNode;
 }
 
 const Header: FC<IHeader> = (props) => {
@@ -33,7 +35,8 @@ const Header: FC<IHeader> = (props) => {
     userEmail,
     offset = 0,
     logo,
-    avatarMenu
+    avatarMenu,
+    headerActions
   } = props;
   const location = useLocation();
 
@@ -72,6 +75,7 @@ const Header: FC<IHeader> = (props) => {
             className={styles.searchBar}
             onClick={() => spotlight.open()}
           />
+          {headerActions}
           <AvatarMenu
             imageSrc={imageSrc}
             name={userName}

@@ -1,7 +1,8 @@
+import { LevelType } from '@/atoms';
 import { JSONData, NestedKeyOf } from '@/types';
 import { IChartLink } from '../utils/chart-panel';
 
-export type ListLevelType = 'info' | 'warning' | 'danger';
+export type ListLevelType = LevelType;
 
 export type ListCustomProps<TRow extends JSONData = JSONData> = {
   /** Row key of the names */
@@ -27,10 +28,11 @@ export type ListCustomProps<TRow extends JSONData = JSONData> = {
    */
   dateKey?: NestedKeyOf<TRow>;
   /**
-   * Row key of how serious each row is, `info`, `warning` or `danger`, which is
-   * drawn as an icon in front of the name. The most serious comes first.
+   * Row key of how serious each row is, `info`, `warning` or `danger`, or a
+   * callback that says it: it is drawn as an icon in front of the name. The most
+   * serious comes first.
    */
-  levelKey?: NestedKeyOf<TRow>;
+  levelKey?: NestedKeyOf<TRow> | ((row: TRow) => ListLevelType);
   /** Draws a bar under each row, its value against the largest, which comes first */
   withBar?: boolean;
 

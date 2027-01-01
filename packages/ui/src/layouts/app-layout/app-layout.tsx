@@ -28,6 +28,8 @@ interface ILayout {
   // the entries of the menu that the header's avatar opens, after the light/dark
   // switch
   avatarMenu?: IAvatarMenuItem[];
+  // what the app adds to the header, before the avatar: its notifications
+  headerActions?: ReactNode;
   // the page scrolls inside its content, not the window: the header and the
   // sidebar stay, and no scrollbar moves them. Phones keep the window's scroll
   withContentScroll?: boolean;
@@ -49,6 +51,7 @@ const AppLayout: FC<ILayout> = (props) => {
     headerMatches,
     logo,
     avatarMenu,
+    headerActions,
     withContentScroll = false,
     contentScrollbar = 'beside',
     ...rest
@@ -97,6 +100,7 @@ const AppLayout: FC<ILayout> = (props) => {
               offset={isLaptop ? 80 : undefined}
               logo={logo}
               avatarMenu={avatarMenu}
+              headerActions={headerActions}
             />
           </Grid.Col>
         )}
