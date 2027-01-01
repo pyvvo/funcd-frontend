@@ -3,6 +3,7 @@ import {
   createPyTheme,
   cssVarResolver
 } from '@/mantine.theme';
+import { NotificationMenu } from '@/molecules';
 import {
   IStoryRoutes,
   MantineSpotlightDecorator,
@@ -213,6 +214,29 @@ export const WithAvatarMenu: Story = {
         onClick: () => console.log('Sign out')
       }
     ]
+  },
+  argTypes: AppLayout.argTypes
+};
+
+// What the app has to tell, behind a bell before the avatar.
+export const WithNotifications: Story = {
+  args: {
+    ...WithAvatarMenu.args,
+    headerActions: (
+      <NotificationMenu
+        notifications={[
+          {
+            key: 'deploy',
+            title: 'A deploy failed',
+            text: 'The function api did not start',
+            level: 'danger',
+            to: '/dashboard',
+            isNew: true
+          },
+          { key: 'quota', title: 'The store is almost full', level: 'warning' }
+        ]}
+      />
+    )
   },
   argTypes: AppLayout.argTypes
 };

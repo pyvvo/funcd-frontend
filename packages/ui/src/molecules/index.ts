@@ -11,6 +11,7 @@ export type { ECOption, IHMChart } from './hm-chart';
 export * from './data-grid';
 export * from './flow-card';
 export * from './avatar-menu';
+export * from './notification-menu';
 export * from './people-list';
 export * from './source-picker';
 export * from './drive-source';

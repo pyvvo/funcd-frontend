@@ -44,7 +44,9 @@ export const getListLines = (
   const lines = rows.map((row) => ({
     row,
     value: (valueKey && getChartNumber(row[valueKey])) || 0,
-    level: toLevel(levelKey && row[levelKey]),
+    level: toLevel(
+      typeof levelKey === 'function' ? levelKey(row) : levelKey && row[levelKey]
+    ),
     isUncovered: false
   }));
   if (levelKey) {
