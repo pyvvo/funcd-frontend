@@ -11,7 +11,7 @@ import {
 } from '@mantine/core';
 import { useDisclosure, useMediaQuery } from '@mantine/hooks';
 import { IconBell } from '@tabler/icons-react';
-import { FC, useState } from 'react';
+import { FC, ReactNode, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BottomDrawer from '../avatar-menu/bottom-drawer';
 import styles from './notification-menu.module.css';
@@ -35,6 +35,8 @@ export interface INotificationMenu {
   title?: string;
   /** Shown when there is none */
   emptyText?: string;
+  /** Under them, such as how else the app may tell them */
+  footer?: ReactNode;
   /** The menu opens: what it shows is no longer new */
   onOpen?: () => void;
 }
@@ -83,6 +85,7 @@ const NotificationMenu: FC<INotificationMenu> = (props) => {
     notifications,
     title = 'Notifications',
     emptyText = 'Nothing to tell',
+    footer,
     onOpen
   } = props;
   const theme = useMantineTheme();
@@ -133,6 +136,7 @@ const NotificationMenu: FC<INotificationMenu> = (props) => {
         {emptyText}
       </Text>
     );
+  const foot = footer && <Box className={styles.footer}>{footer}</Box>;
 
   if (isLaptop) {
     return (
@@ -152,6 +156,7 @@ const NotificationMenu: FC<INotificationMenu> = (props) => {
           <ScrollArea.Autosize mah={420} type="scroll">
             {rows}
           </ScrollArea.Autosize>
+          {foot}
         </Popover.Dropdown>
       </Popover>
     );
@@ -162,6 +167,7 @@ const NotificationMenu: FC<INotificationMenu> = (props) => {
       {bell}
       <BottomDrawer opened={opened} onClose={close} title={title}>
         {rows}
+        {foot}
       </BottomDrawer>
     </>
   );
