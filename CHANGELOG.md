@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.0](https://github.com/pyvvo/funcd-frontend/compare/v0.24.0...v0.25.0) (2027-01-01)
+
+
+### Features
+
+* **ui:** a bell for what the app has to tell ([#98](https://github.com/pyvvo/funcd-frontend/issues/98)) ([9bd9c22](https://github.com/pyvvo/funcd-frontend/commit/9bd9c229326b296b9d1e5fdcacb372a2f02c79c8))
+
 ## [0.24.0](https://github.com/pyvvo/funcd-frontend/compare/v0.23.0...v0.24.0) (2027-01-01)
 
 
