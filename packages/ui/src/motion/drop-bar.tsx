@@ -48,7 +48,7 @@ const DropBar: FC<IDropBar> = (props) => {
     content.current.style.opacity = `${shown}`;
     const hidden = Math.max(0, endWidth - x - width);
     content.current.style.clipPath = hidden
-      ? `inset(0 ${hidden}px 0 0 round 24px)`
+      ? `inset(0 ${hidden}px 0 0 round 20px)`
       : 'none';
     const amount = isSlide ? 0 : viscosity * 1.3 * clamp((1 - out) * 2.5);
     setGoo(layer.current, blur.current, id, out > 0.005 ? amount : 0);

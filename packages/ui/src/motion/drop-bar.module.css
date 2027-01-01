@@ -13,7 +13,7 @@
 
 .surface {
   height: 48px;
-  border-radius: 24px;
+  border-radius: var(--mantine-radius-xl);
   background-color: light-dark(white, var(--mantine-color-stone-cold-13));
   transform-origin: left center;
 }
