@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.0](https://github.com/pyvvo/funcd-frontend/compare/v0.21.0...v0.22.0) (2027-01-01)
+
+
+### Features
+
+* **ui:** scroll a page's content under a thin bar ([#92](https://github.com/pyvvo/funcd-frontend/issues/92)) ([4931e9d](https://github.com/pyvvo/funcd-frontend/commit/4931e9dae58a3e9158c5b4c93ee2c5dd6ec14eb1))
+
 ## [0.21.0](https://github.com/pyvvo/funcd-frontend/compare/v0.20.0...v0.21.0) (2026-12-31)
 
 
