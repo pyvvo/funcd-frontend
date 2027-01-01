@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.0](https://github.com/pyvvo/funcd-frontend/compare/v0.25.0...v0.26.0) (2027-01-01)
+
+
+### Features
+
+* **ui:** a footer for the bell's menu ([#100](https://github.com/pyvvo/funcd-frontend/issues/100)) ([9400550](https://github.com/pyvvo/funcd-frontend/commit/9400550abb191e54bbf015795655d072f04363d9))
+
 ## [0.25.0](https://github.com/pyvvo/funcd-frontend/compare/v0.24.0...v0.25.0) (2027-01-01)
 
 
