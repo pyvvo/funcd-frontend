@@ -7,8 +7,8 @@ import useSprings from './use-springs';
 
 export interface IDropMotion {
   /**
-   * `trail`: the drop goes to the new place, smaller and smaller ones behind
-   * it, which it takes back. `split`: it leaves as a small drop, which grows there. `slide`: no drop, to
+   * `trail`: the drop goes to the new place, one almost in it and two small
+   * ones behind, which it takes back. `split`: it leaves as a small drop, which grows there. `slide`: no drop, to
    * compare with
    */
   variant: 'trail' | 'split' | 'slide';
@@ -18,7 +18,7 @@ export interface IDropMotion {
   bounce: number;
   /** How much the shapes flow into each other, in pixels */
   viscosity: number;
-  /** How many small drops follow, 6 at most */
+  /** How many drops follow, 3 at most */
   drops: number;
   /** The first one's size, as a share of the height */
   dropSize: number;
@@ -38,7 +38,7 @@ interface IDropIndicator {
 }
 
 // how hard each small drop is pulled, against the big one: the last is the latest
-const followers = [0.52, 0.41, 0.33, 0.27, 0.22, 0.18];
+const followers = [0.5, 0.36, 0.26];
 
 const clamp = (value: number, low = 0, high = 1) =>
   Math.min(high, Math.max(low, value));
@@ -93,16 +93,28 @@ const DropIndicator: FC<IDropIndicator> = (props) => {
     setShape(bead.current, 0, 0, 0, height);
     const middle = left + width / 2;
     let far = 0;
+    // how far behind the middle each one may be: the first half out of the big
+    // one, the others close behind it
+    let reach = width / 2;
     centers.forEach((center, index) => {
       const isShown = isMoving && variant === 'trail' && index < drops;
-      // each one is smaller than the one before it
-      const size = isShown ? height * dropSize * 0.72 ** index : 0;
-      if (isShown) far = Math.max(far, Math.abs(center - middle));
+      const size = isShown ? height * dropSize * 0.54 ** index : 0;
+      if (index) reach += size * 0.7;
+      const behind = Math.max(-reach, Math.min(reach, center - middle));
+      if (isShown) far = Math.max(far, Math.abs(behind));
       for (const layerOf of [flowing.current, sharp.current]) {
-        setShape(layerOf[index], center - size / 2, size, size, height);
+        setShape(
+          layerOf[index],
+          middle + behind - size / 2,
+          size,
+          size,
+          height
+        );
       }
+      reach += size / 2;
     });
-    setGoo(layer.current, blur.current, id, viscosity * clamp(far / 40));
+    const out = (far - width / 2 + height / 2) / height;
+    setGoo(layer.current, blur.current, id, viscosity * clamp(out * 2));
   };
 
   const drawSplit = (progress: number, isMoving: boolean) => {
