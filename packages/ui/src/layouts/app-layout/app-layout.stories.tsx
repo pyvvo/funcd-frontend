@@ -339,3 +339,35 @@ export const WithThinContentScrollbar: Story = {
     await userEvent.click(canvas.getByRole('tab', { name: 'Long' }));
   }
 };
+
+// On a phone the window scrolls: its thin scrollbar is over the page, and shows
+// only while it does. Pick the xs viewport.
+export const WithThinScrollbarOnPhone: Story = {
+  ...WithThinContentScrollbar,
+  globals: { viewport: { value: 'xs' } },
+  play: async ({ canvasElement }) => {
+    const { documentElement, defaultView } = canvasElement.ownerDocument;
+    const bar = () =>
+      canvasElement.ownerDocument.querySelector('[data-scrollbar="over"]')!;
+    await waitFor(async () => {
+      await expect(bar()).toHaveAttribute('data-scrolls');
+    });
+    await expect(bar()).not.toHaveAttribute('data-scrolling');
+    // the page has all the width
+    await expect(documentElement.clientWidth).toBe(defaultView?.innerWidth);
+
+    defaultView?.scrollTo({ top: 300 });
+    await waitFor(
+      async () => {
+        await expect(bar()).toHaveAttribute('data-scrolling');
+      },
+      { timeout: 4000 }
+    );
+    await waitFor(
+      async () => {
+        await expect(bar()).not.toHaveAttribute('data-scrolling');
+      },
+      { timeout: 4000 }
+    );
+  }
+};

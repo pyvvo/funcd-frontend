@@ -33,7 +33,8 @@ interface ILayout {
   withContentScroll?: boolean;
   // with it, where the content's scrollbar is: `beside` the content, which gives
   // it a column, the default; `over` its margin, thin; or `none`. The last two
-  // fade the edges where there is more to see. Phones: the window's scrollbar
+  // fade the edges where there is more to see. Phones: the window's scrollbar,
+  // which shows only while the page scrolls
   contentScrollbar?: 'beside' | 'over' | 'none';
 }
 

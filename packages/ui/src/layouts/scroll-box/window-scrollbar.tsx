@@ -8,8 +8,12 @@ interface IWindowScrollbar {
   scrollbar: 'over' | 'none';
 }
 
+// how long it stays once the page is still, in milliseconds
+const lingering = 800;
+
 // The window's scrollbar, on a phone, where the page scrolls in the window: as
-// that of a ScrollBox, in place of the browser's.
+// that of a ScrollBox, in place of the browser's. It is over the page, so it
+// shows only while the page scrolls.
 const WindowScrollbar: FC<IWindowScrollbar> = ({ scrollbar }) => {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -28,15 +32,26 @@ const WindowScrollbar: FC<IWindowScrollbar> = ({ scrollbar }) => {
       );
       box.toggleAttribute('data-scrolls', scrollHeight > clientHeight + 1);
     };
+    let still = 0;
+    const handleScroll = () => {
+      measure();
+      ref.current?.toggleAttribute('data-scrolling', true);
+      window.clearTimeout(still);
+      still = window.setTimeout(
+        () => ref.current?.toggleAttribute('data-scrolling', false),
+        lingering
+      );
+    };
     root.toggleAttribute('data-own-scrollbar', true);
     measure();
-    window.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', measure);
     const sizes = new ResizeObserver(measure);
     sizes.observe(document.body);
     return () => {
+      window.clearTimeout(still);
       root.toggleAttribute('data-own-scrollbar', false);
-      window.removeEventListener('scroll', measure);
+      window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', measure);
       sizes.disconnect();
     };

@@ -16,8 +16,20 @@
   display: none;
   width: 18px;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
 
   &[data-scrolls][data-scrollbar='over'] {
     display: block;
+  }
+
+  &[data-scrolling] {
+    opacity: 1;
+    transition-duration: 100ms;
+  }
+
+  /* out of sight, it takes no finger */
+  &:not([data-scrolling]) * {
+    pointer-events: none;
   }
 }
